@@ -1,4 +1,6 @@
-# زرین کال – SDK رسمی برای .NET
+<div dir="rtl">
+
+# زرین کال – SDK رسمی برای &lrm;.NET
 
 ## ۱. معرفی زرین کال
 
@@ -29,9 +31,11 @@
 
 ## ۳. شروع سریع
 
-پیش‌نیاز: **.NET 10 SDK** و کلیدی که در [https://my.zarincall.ir](https://my.zarincall.ir) ساخته‌اید.
+پیش‌نیاز: **&lrm;.NET 10 SDK** و کلیدی که در [https://my.zarincall.ir](https://my.zarincall.ir) ساخته‌اید.
 
 **گام ۱ — دریافت SDK و افزودن آن به پروژه.** دستورهای زیر SDK را دریافت می‌کنند، یک پروژه‌ی Console جدا می‌سازند و به `ZarinCall.csproj` ارجاع می‌دهند:
+
+</div>
 
 ```bash
 git clone https://github.com/zarincall/dotnet-sdk.git ZarinCall
@@ -39,21 +43,33 @@ dotnet new console --name MyApp --framework net10.0
 dotnet add MyApp reference ZarinCall/ZarinCall.csproj
 ```
 
+<div dir="rtl">
+
 **گام ۲ — تنظیم کلید.** در PowerShell:
+
+</div>
 
 ```powershell
 $env:ZARINCALL_TOKEN = "YOUR_API_TOKEN"
 ```
 
+<div dir="rtl">
+
 در Linux و macOS:
+
+</div>
 
 ```bash
 export ZARINCALL_TOKEN="YOUR_API_TOKEN"
 ```
 
+<div dir="rtl">
+
 **گام ۳ — اجرا.** نمونه کد زیر را در `MyApp/Program.cs` قرار دهید، شماره‌ی خود را بنویسید و دستور `dotnet run --project MyApp` را اجرا کنید.
 
 ### نمونه کد شروع سریع
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -66,9 +82,13 @@ else
     Console.WriteLine($"خطا: {result.Message}");
 ```
 
+<div dir="rtl">
+
 این نمونه یک تماس واقعی با شماره‌ی واردشده برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
 
 سه تنظیم `Token`، `TimeoutSeconds` و `SslVerify` کنار هم در `ZarinCallConfig` قرار دارند. مهلت پاسخ علاوه بر آن، در هر فراخوانی نیز قابل تغییر است:
+
+</div>
 
 ```csharp
 using ZarinCall;
@@ -78,11 +98,13 @@ ZarinCallConfig.TimeoutSeconds = 30;
 ZarinCallConfig.SslVerify = true;
 ```
 
+<div dir="rtl">
+
 ### احراز هویت
 
 احراز هویت با استاندارد **Bearer Token** انجام می‌شود. کلید را در پنل [https://my.zarincall.ir](https://my.zarincall.ir) از منوی **وب سرویس ← کلیدها** و به تعداد نامحدود بسازید.
 
-- کافی است `ZarinCallConfig.Token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر `Authorization: Bearer {token}` همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر توکن ندارد.
+- کافی است `ZarinCallConfig.Token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر توکن ندارد.
 - کلید نامعتبر یا تنظیم‌نشده با `Success == false` و `Code == 403` برمی‌گردد (بخش ۹).
 - محدودیت IP هر کلید از همان پنل قابل تنظیم است.
 - توکن فقط سمت سرور نگه‌داری می‌شود و نباید در برنامه‌ای قرار بگیرد که به دست کاربر نهایی می‌رسد.
@@ -93,11 +115,15 @@ ZarinCallConfig.SslVerify = true;
 
 مهلت را در هر فراخوانی با آرگومان `timeoutSeconds` تغییر دهید:
 
+</div>
+
 ```csharp
 var result = await ZarinCall.Services.UserGetPulseService.PostAsync(timeoutSeconds: 10);
 ```
 
-با پایان مهلت، خروجی همان `ApiResult<T>` با `Success == false` و متن خطا در `Message` است و هیچ استثنایی پرتاب نمی‌شود.
+<div dir="rtl">
+
+با پایان مهلت، خروجی همان <code dir="ltr">ApiResult&lt;T&gt;</code> با `Success == false` و متن خطا در `Message` است و هیچ استثنایی پرتاب نمی‌شود.
 
 ### اعتبارسنجی SSL
 
@@ -111,18 +137,20 @@ var result = await ZarinCall.Services.UserGetPulseService.PostAsync(timeoutSecon
 
 ## ۴. قرارداد خروجی
 
-خروجی همه‌ی سرویس‌ها یک شیء `ApiResult<T>` با چهار عضو است:
+خروجی همه‌ی سرویس‌ها یک شیء <code dir="ltr">ApiResult&lt;T&gt;</code> با چهار عضو است:
 
 | عضو | نوع | توضیح |
 |---|---|---|
 | `Success` | `bool` | فقط در صورت موفق بودن سرویس `true` است |
 | `Code` | `int` | کد نتیجه‌ی سرویس |
-| `Message` | `string?` | پیام سرویس؛ در حالت خطا هرگز خالی نیست |
-| `Data` | `T?` | نتیجه‌ی سرویس؛ در حالت خطا `null` است |
+| `Message` | <code dir="ltr">string?</code> | پیام سرویس؛ در حالت خطا هرگز خالی نیست |
+| `Data` | <code dir="ltr">T?</code> | نتیجه‌ی سرویس؛ در حالت خطا `null` است |
 
 > همیشه اول `Success` را بررسی کنید، سپس در صورت `null` نبودن `Data`، مقدار آن را بخوانید.
 
 الگوی استاندارد مدیریت خطا:
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -138,6 +166,8 @@ if (!result.Success)
 if (result.Data is not null)
     Console.WriteLine($"مانده‌ی اعتبار: {result.Data.Pulse}");
 ```
+
+<div dir="rtl">
 
 هیچ متدی استثنا پرتاب نمی‌کند و به `try/catch` نیازی نیست. در هر شرایطی (خطای شبکه، پاسخ غیر ۲۰۰ یا پاسخ غیرقابل تبدیل) همین شیء برمی‌گردد و اگر استثنایی رخ داده باشد، متن آن در `Message` است.
 
@@ -181,6 +211,8 @@ if (result.Data is not null)
 | `mobile` | `string` | بله | شماره‌ی موبایل کاربر | `09120000000` |
 | `description` | `string` | بله | شرح اتصال | `اتصال نرم‌افزار فروش` |
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -196,13 +228,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "Token": "5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** توکن موقت را نگه دارید؛ این مقدار همراه با کد پیامک‌شده به سرویس `Connection/Confirm` داده می‌شود.
 
@@ -214,6 +252,8 @@ else
 |---|---|---|---|---|
 | `token` | `string` | بله | توکن موقت دریافت‌شده از سرویس Connection/New | `5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284` |
 | `verifyCode` | `string` | بله | کد پیامک‌شده به کاربر | `574026` |
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -228,13 +268,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "ID": "c07f1a96-8d32-4e5b-b148-5a6e93d7204f"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** شناسه‌ی نشست را نگه دارید؛ سرویس‌های `Connection/IsValid` و `Connection/Terminate` به آن نیاز دارند.
 
@@ -246,6 +292,8 @@ else
 |---|---|---|---|---|
 | `id` | `string` | بله | شناسه‌ی نشست | `c07f1a96-8d32-4e5b-b148-5a6e93d7204f` |
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -256,6 +304,8 @@ if (result.Success)
 else
     Console.WriteLine(result.Message);
 ```
+
+<div dir="rtl">
 
 این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
 
@@ -270,6 +320,8 @@ else
 | `userId` | `string` | بله | شناسه‌ی کاربر | `3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54` |
 | `id` | `string` | بله | شناسه‌ی نشست | `c07f1a96-8d32-4e5b-b148-5a6e93d7204f` |
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -283,6 +335,8 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
 
 ### ارسال پیام صوتی — Message/Send
@@ -292,9 +346,11 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
-| `numbers` | `IReadOnlyList<string>` | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | `["09120000000", "02100000000"]` |
+| `numbers` | <code dir="ltr">IReadOnlyList&lt;string&gt;</code> | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | <code dir="ltr">["09120000000", "02100000000"]</code> |
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال گروهی و پردازش فهرست گیرندگان.
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -309,13 +365,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. `MsgID` را برای دریافت وضعیت با `Message/Get` نگه دارید.
 
@@ -326,11 +388,13 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
-| `numbers` | `IReadOnlyList<string>` | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | `["09120000000", "02100000000"]` |
+| `numbers` | <code dir="ltr">IReadOnlyList&lt;string&gt;</code> | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | <code dir="ltr">["09120000000", "02100000000"]</code> |
 | `digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `5` |
 | `sms` | `string` | بله | متن پیامک تعاملی | `از همراهی شما سپاسگزاریم.` |
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال گروهی و پردازش فهرست گیرندگان.
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -347,13 +411,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. در فایل صوتی، عدد تعاملی را به مخاطب اعلام کنید.
 
@@ -363,7 +433,7 @@ else
 
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `data` | `IReadOnlyList<SmartModel>` | بله | فهرست پیام‌ها؛ برای هر گیرنده یک عضو | جدول SmartModel |
+| `data` | <code dir="ltr">IReadOnlyList&lt;SmartModel&gt;</code> | بله | فهرست پیام‌ها؛ برای هر گیرنده یک عضو | جدول SmartModel |
 
 عضوهای `SmartModel`:
 
@@ -374,9 +444,11 @@ else
 | `Gender` | `int` | بله | گوینده: آقا = 1، خانم = 2 | `2` |
 | `SpeechType` | `int` | بله | موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2 | `1` |
 | `Digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `5` |
-| `Sms` | `string?` | خیر | متن پیامک تعاملی | `از همراهی شما سپاسگزاریم.` |
+| `Sms` | <code dir="ltr">string?</code> | خیر | متن پیامک تعاملی | `از همراهی شما سپاسگزاریم.` |
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: تبدیل متن هر گیرنده به صوت.
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -392,7 +464,11 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
@@ -402,6 +478,8 @@ else
   ]
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. `Digit` برای هر گیرنده اجباری و `Sms` اختیاری است.
 
@@ -414,6 +492,8 @@ else
 | `code` | `string` | بله | کد تاییدی که برای گیرنده خوانده می‌شود | `482615` |
 | `number` | `string` | بله | شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی | `09120000000` |
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -425,13 +505,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. کد را سمت سرور خود تولید و نگه‌داری کنید (سناریوی ۱ در بخش ۷).
 
@@ -444,6 +530,8 @@ else
 | `voiceId` | `string` | بله | شناسه‌ی فایل صوتی پیش‌اعلان | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
 | `code` | `string` | بله | کد تاییدی که برای گیرنده خوانده می‌شود | `482615` |
 | `number` | `string` | بله | شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی | `09120000000` |
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -459,13 +547,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. فایل پیش‌اعلان را یک بار با `Voice/UploadBase64` یا `Voice/TextToVoice` بسازید و شناسه‌ی آن را نگه دارید.
 
@@ -477,6 +571,8 @@ else
 |---|---|---|---|---|
 | `msgId` | `string` | بله | شناسه‌ی پیام صوتی | `A41D7E30-5C96-4B28-8F17-2E90B6D4735C` |
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -487,6 +583,8 @@ if (result.Success)
 else
     Console.WriteLine(result.Message);
 ```
+
+<div dir="rtl">
 
 این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
 
@@ -500,6 +598,8 @@ else
 |---|---|---|---|---|
 | `msgId` | `string` | بله | شناسه‌ی پیام صوتی | `A41D7E30-5C96-4B28-8F17-2E90B6D4735C` |
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -511,7 +611,11 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
@@ -534,6 +638,8 @@ else
 }
 ```
 
+<div dir="rtl">
+
 > **نکته:** اطلاعات پیام داخل `result.Data.Data` است. `SendStatus` عدد صحیح و یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
 
 ### دریافت مانده‌ی اعتبار — User/GetPulse
@@ -541,6 +647,8 @@ else
 مانده‌ی اعتبار حساب بر حسب پالس.
 
 این سرویس پارامتر ورودی ندارد.
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -553,13 +661,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "Pulse": 52400
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماسی برقرار نمی‌کند و برای بررسی درستی کلید نیز مناسب است (بخش ۸).
 
@@ -572,6 +686,8 @@ else
 | `userId` | `string` | بله | شناسه‌ی کاربر گیرنده‌ی اعتبار | `3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54` |
 | `pulseAmount` | `int` | بله | مقدار پالس برای انتقال | `5000` |
 | `description` | `string` | بله | شرح انتقال | `شارژ ماهانه‌ی شعبه` |
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -587,6 +703,8 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
 
 > **نکته:** این سرویس اعتبار را از حساب شما منتقل می‌کند؛ پیش از فراخوانی، شناسه‌ی کاربر و مقدار پالس را بررسی کنید.
@@ -598,12 +716,14 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `mobile` | `string` | بله | شماره‌ی موبایل | `09120000000` |
-| `domain` | `string?` | خیر | دامنه‌ی کسب‌وکار؛ از پشتیبانی زرین کال دریافت می‌شود | `دامنه‌ی دریافتی از پشتیبانی` |
-| `ownerCode` | `string?` | خیر | کد کاربر معرف، برای کارمزد معرفی | `کد معرف` |
-| `firstName` | `string?` | خیر | نام | `نام کاربر` |
-| `lastName` | `string?` | خیر | نام خانوادگی | `نام خانوادگی کاربر` |
-| `company` | `string?` | خیر | نام شرکت یا کسب‌وکار | `نام شرکت کاربر` |
-| `email` | `string?` | خیر | نشانی ایمیل | `نشانی ایمیل کاربر` |
+| `domain` | <code dir="ltr">string?</code> | خیر | دامنه‌ی کسب‌وکار؛ از پشتیبانی زرین کال دریافت می‌شود | `دامنه‌ی دریافتی از پشتیبانی` |
+| `ownerCode` | <code dir="ltr">string?</code> | خیر | کد کاربر معرف، برای کارمزد معرفی | `کد معرف` |
+| `firstName` | <code dir="ltr">string?</code> | خیر | نام | `نام کاربر` |
+| `lastName` | <code dir="ltr">string?</code> | خیر | نام خانوادگی | `نام خانوادگی کاربر` |
+| `company` | <code dir="ltr">string?</code> | خیر | نام شرکت یا کسب‌وکار | `نام شرکت کاربر` |
+| `email` | <code dir="ltr">string?</code> | خیر | نشانی ایمیل | `نشانی ایمیل کاربر` |
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -620,13 +740,19 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
   "ID": "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** مقدار `domain` را پیش از استفاده از پشتیبانی زرین کال دریافت کنید. پارامترهای اختیاری بدون مقدار، ارسال نمی‌شوند.
 
@@ -641,6 +767,8 @@ else
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال فایل حجیم.
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -652,7 +780,11 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
@@ -660,7 +792,9 @@ else
 }
 ```
 
-> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به `PostAsync(filePath: ...)` بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، `Success` برابر `false` است و دلیل در `Message` می‌آید. اگر محتوای Base64 را از پیش دارید، از `PostAsync(fileName: ..., fileByteBase64: ...)` استفاده کنید.
+<div dir="rtl">
+
+> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به <code dir="ltr">PostAsync(filePath: ...)</code> بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، `Success` برابر `false` است و دلیل در `Message` می‌آید. اگر محتوای Base64 را از پیش دارید، از <code dir="ltr">PostAsync(fileName: ..., fileByteBase64: ...)</code> استفاده کنید.
 
 ### دریافت مشخصات فایل صوتی — Voice/Get
 
@@ -669,6 +803,8 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -681,7 +817,11 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
@@ -699,6 +839,8 @@ else
 }
 ```
 
+<div dir="rtl">
+
 > **نکته:** مشخصات فایل داخل `result.Data.Data` است. `VoiceStatus` عدد صحیح و یکی از مقدارهای `0`، `2` و `3` است.
 
 ### حذف فایل صوتی — Voice/Delete
@@ -708,6 +850,8 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -720,6 +864,8 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
 
 > **نکته:** این سرویس فایل صوتی را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
@@ -730,12 +876,14 @@ else
 
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `addDateFrom` | `string?` | خیر | فیلتر از تاریخ درج (میلادی) | `2026-12-01T00:00:00` |
-| `addDateTo` | `string?` | خیر | فیلتر تا تاریخ درج (میلادی) | `2026-12-20T23:59:59` |
-| `voiceStatus` | `int?` | خیر | فیلتر وضعیت فایل صوتی: 0، 2 یا 3 | `2` |
+| `addDateFrom` | <code dir="ltr">string?</code> | خیر | فیلتر از تاریخ درج (میلادی) | `2026-12-01T00:00:00` |
+| `addDateTo` | <code dir="ltr">string?</code> | خیر | فیلتر تا تاریخ درج (میلادی) | `2026-12-20T23:59:59` |
+| `voiceStatus` | <code dir="ltr">int?</code> | خیر | فیلتر وضعیت فایل صوتی: 0، 2 یا 3 | `2` |
 | `page` | `int` | خیر | شماره‌ی صفحه؛ پیش‌فرض 1 | `1` |
 | `pageSize` | `int` | خیر | تعداد در هر صفحه؛ پیش‌فرض 100 | `20` |
-| `search` | `string?` | خیر | کلیدواژه‌ی جستجو | `نوبت` |
+| `search` | <code dir="ltr">string?</code> | خیر | کلیدواژه‌ی جستجو | `نوبت` |
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -748,7 +896,11 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
@@ -768,6 +920,8 @@ else
 }
 ```
 
+<div dir="rtl">
+
 > **نکته:** فهرست فایل‌ها داخل `result.Data.DataList` است و مشخصات هر عضو با خروجی `Voice/Get` یکسان است.
 
 ### دریافت محتوای فایل صوتی — Voice/Download
@@ -780,6 +934,8 @@ else
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: دریافت فایل حجیم.
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -791,7 +947,11 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
@@ -799,6 +959,8 @@ else
   "FileByteBase64": "UklGRiQAAABXQVZF..."
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** برای ذخیره‌ی فایل، `FileByteBase64` را با `Convert.FromBase64String` به بایت تبدیل کنید و نام و مسیر فایل را خود برنامه تعیین کند.
 
@@ -816,6 +978,8 @@ else
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: پردازش و تبدیل متن به صوت.
 
+</div>
+
 ```csharp
 using ZarinCall.Services;
 
@@ -830,7 +994,11 @@ else
     Console.WriteLine(result.Message);
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `Data`:
+
+</div>
 
 ```json
 {
@@ -838,6 +1006,8 @@ else
   "VoiceBase64": null
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** با `saveDays` بزرگ‌تر از صفر، `VoiceID` و با `saveDays: 0`، `VoiceBase64` برمی‌گردد.
 
@@ -847,7 +1017,9 @@ else
 
 ### سناریو ۱ — ورود با کد تایید تلفنی
 
-کد سمت برنامه تولید می‌شود، پنج دقیقه اعتبار دارد، پس از مصرف حذف می‌شود و ارسال مجدد آن تا دو دقیقه ممکن نیست. این کلاس برای پروژه‌ی ASP.NET Core است؛ آن را با `builder.Services.AddMemoryCache()` و `builder.Services.AddSingleton<OtpLogin>()` ثبت کنید.
+کد سمت برنامه تولید می‌شود، پنج دقیقه اعتبار دارد، پس از مصرف حذف می‌شود و ارسال مجدد آن تا دو دقیقه ممکن نیست. این کلاس برای پروژه‌ی ASP.NET Core است؛ آن را با <code dir="ltr">builder.Services.AddMemoryCache()</code> و <code dir="ltr">builder.Services.AddSingleton&lt;OtpLogin&gt;()</code> ثبت کنید.
+
+</div>
 
 ```csharp
 using System.Security.Cryptography;
@@ -877,11 +1049,15 @@ public sealed class OtpLogin(IMemoryCache cache)
 }
 ```
 
+<div dir="rtl">
+
 > **هشدار:** کد تایید را در پاسخ HTTP یا لاگ برنگردانید. تعداد دفعات بررسی کد را نیز برای هر شماره محدود کنید. اگر برنامه روی چند سرور اجرا می‌شود، به‌جای `IMemoryCache` از `IDistributedCache` استفاده کنید.
 
 ### سناریو ۲ — پیام صوتی از روی متن
 
 متن به فایل صوتی تبدیل و سپس ارسال می‌شود. `MsgID` را نگه دارید و وضعیت را بعداً، در یک درخواست جداگانه، با `GetStatusAsync` دریافت کنید.
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -910,9 +1086,13 @@ public static class VoiceMessage
 }
 ```
 
+<div dir="rtl">
+
 ### سناریو ۳ — بررسی مانده‌ی اعتبار پیش از ارسال گروهی
 
 حداقل اعتبار لازم را خود برنامه تعیین می‌کند و ارسال فقط در صورت کافی بودن مانده انجام می‌شود.
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -942,19 +1122,27 @@ var message = await MessageSendService.PostAsync(voiceId, numbers);
 Console.WriteLine(message.Success ? $"MsgID: {message.Data?.MsgID}" : $"خطا در ارسال: {message.Message}");
 ```
 
+<div dir="rtl">
+
 ## ۸. بررسی اتصال و کلید
 
 این دو گام هیچ تماسی برقرار نمی‌کنند.
 
 **گام ۱ — مسیر شبکه.** دستور زیر را روی سرور خود اجرا کنید:
 
+</div>
+
 ```bash
 curl https://ws.zarincall.ir/apiv2/Connection/Check
 ```
 
+<div dir="rtl">
+
 پاسخ متنی که با `ok` شروع می‌شود یعنی سرور زرین کال در دسترس است. این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد. پاسخ آن JSON نیست و از SDK فراخوانی نمی‌شود.
 
 **گام ۲ — درستی کلید.** این قطعه کد برای health check سرویس شما نیز مناسب است:
+
+</div>
 
 ```csharp
 using ZarinCall.Services;
@@ -966,6 +1154,8 @@ Console.WriteLine(result.Success
     : $"خطا {result.Code}: {result.Message}");
 ```
 
+<div dir="rtl">
+
 موفق بودن یعنی کلید معتبر است و مانده‌ی اعتبار در `Pulse` برمی‌گردد. کد `403` یعنی کلید نامعتبر است یا IP سرور شما مجاز نیست.
 
 ## ۹. مدیریت خطا
@@ -975,7 +1165,7 @@ Console.WriteLine(result.Success
 - مقدار `Success == true` یعنی پاسخ پردازش شده و قابل استفاده است و `Data` نتیجه‌ی موردنظر را دارد.
 - هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `Message` و معادل عددی همان دلیل در `Code` است.
 
-مقدار `Code == 403` یعنی مشکل در کلید یا محدودیت IP آن. کد HTTP در این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب `ApiResult<T>` برمی‌گردند.
+مقدار `Code == 403` یعنی مشکل در کلید یا محدودیت IP آن. کد HTTP در این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب <code dir="ltr">ApiResult&lt;T&gt;</code> برمی‌گردند.
 
 خطاهای رایج:
 
@@ -1007,8 +1197,10 @@ Console.WriteLine(result.Success
 - مستندات Postman: [https://documenter.getpostman.com/view/15680541/TzRPjUYw](https://documenter.getpostman.com/view/15680541/TzRPjUYw)
 - مخزن: [https://github.com/zarincall/dotnet-sdk](https://github.com/zarincall/dotnet-sdk)
 - بسته‌ی NuGet: [https://www.nuget.org/packages/ZarinCall](https://www.nuget.org/packages/ZarinCall)
-- تعرفه‌ها: [https://www.zarincall.ir/pricing/](https://www.zarincall.ir/pricing/)
+- تعرفه‌ها: [https://www.zarincall.ir/pricing/&lrm;](https://www.zarincall.ir/pricing/)
 - تلفن: `90009955`
 - ایمیل: [info@zarincall.ir](mailto:info@zarincall.ir)
 - نشانی: تهران، خیابان مطهری، پلاک ۲۸
 - شبکه‌های اجتماعی: [تلگرام](https://t.me/zarincall)، [بله](https://ble.ir/zarincall)، [روبیکا](https://rubika.ir/zarincall)، [اینستاگرام](https://instagram.com/zarincall)، [لینکدین](https://linkedin.com/company/zarincall)
+
+</div>
