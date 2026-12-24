@@ -1,0 +1,29 @@
+# خروجی build
+[Bb]in/
+[Oo]bj/
+artifacts/
+TestResults/
+*.nupkg
+*.snupkg
+*.binlog
+
+# محیط توسعه
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# فایل‌هایی که ممکن است کلید در آن‌ها باشد
+.env
+.env.*
+secrets.json
+appsettings.*.json
+launchSettings.json
+*.pfx
+*.key
+
+# فایل‌های سیستم‌عامل
+.DS_Store
+Thumbs.db
