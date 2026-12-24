@@ -7,18 +7,13 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
 
 namespace ZarinCall;
 
 /// <summary>هسته‌ی ارسال درخواست به وب‌سرویس زرین کال</summary>
 public static class ZarinCallClient
 {
-    /// <summary>پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد</summary>
-    private const string DefaultMessage = "درخواست ناموفق بود.";
-
-    /// <summary>چهار فیلد وضعیت پاسخ؛ بقیه‌ی فیلدها نتیجه‌ی سرویس هستند</summary>
-    private static readonly string[] StatusFields = ["R_Success", "R_Code", "R_Error", "R_Message"];
+    private static readonly HttpClient Http = CreateClient();
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -26,13 +21,8 @@ public static class ZarinCallClient
 
         // متن فارسی بدون escape ارسال شود
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-
-        // پارامتر اختیاری بدون مقدار ارسال نشود
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
     };
-
-    /// <summary>تنها نمونه‌ی HttpClient در کل SDK</summary>
-    private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
     {
@@ -44,23 +34,32 @@ public static class ZarinCallClient
                 HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
         }
 
-        return new HttpClient(handler)
-        {
-            // مهلت پاسخ هر درخواست در SendAsync تعیین می‌شود، نه در HttpClient
-            Timeout = Timeout.InfiniteTimeSpan
-        };
+        // مقدار Timeout فقط با CancellationTokenSource کنترل می‌شود تا سقف ۱۰۰ ثانیه‌ای HttpClient زودتر قطع نکند
+        return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
     }
 
-    /// <summary>ارسال درخواست به وب‌سرویس‌های زرین کال</summary>
-    /// <typeparam name="T">نوع نتیجه‌ی سرویس</typeparam>
+    /// <summary>ارسال درخواست POST</summary>
     /// <param name="url">آدرس کامل و ثابت سرویس</param>
     /// <param name="body">بدنه‌ی درخواست</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه — از سرویس می‌آید؛ null یعنی مقدار سراسری</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>نتیجه‌ی استاندارد؛ در هیچ شرایطی استثنا پرتاب نمی‌شود</returns>
-    public static async Task<ApiResult<T>> SendAsync<T>(
+    public static Task<ApiResult<T>> SendAsync<T>(
         string url,
         object body,
+        int? timeoutSeconds = null,
+        CancellationToken cancellationToken = default)
+        => SendAsync<T>(HttpMethod.Post, url, body, timeoutSeconds, cancellationToken);
+
+    /// <summary>ارسال درخواست GET یا POST</summary>
+    /// <param name="method">متد HTTP</param>
+    /// <param name="url">آدرس کامل و ثابت سرویس</param>
+    /// <param name="input">ورودی سرویس؛ در POST بدنه‌ی JSON و در GET پارامترهای آدرس</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
+    /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
+    public static async Task<ApiResult<T>> SendAsync<T>(
+        HttpMethod method,
+        string url,
+        object input,
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)
     {
@@ -75,18 +74,29 @@ public static class ZarinCallClient
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             cts.CancelAfter(timeout);
 
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
+            var isGet = method == HttpMethod.Get;
+            using var request = new HttpRequestMessage(method, isGet ? url + ToQuery(input) : url);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ZarinCallConfig.Token);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            request.Content = new StringContent(
-                JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
+
+            // درخواست GET بدنه و هدر Content-Type ندارد
+            if (!isGet)
+            {
+                request.Content = new StringContent(
+                    JsonSerializer.Serialize(input, JsonOptions), Encoding.UTF8, "application/json");
+            }
 
             using var response = await Http.SendAsync(request, cts.Token);
 
             // پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
             // JSON نامعتبر یا خارج از قالب → استثنا → catch
             var raw = await response.Content.ReadAsStringAsync(cts.Token);
-            if (JsonNode.Parse(raw) is not JsonObject root || !root.ContainsKey("R_Success"))
+
+            // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود و فیلد R_Success ندارد
+            var text = raw.Trim().Trim('"');
+            var isText = typeof(T) == typeof(string) && text.StartsWith("ok", StringComparison.OrdinalIgnoreCase);
+            var node = isText ? new JsonObject { ["R_Success"] = true } : JsonNode.Parse(raw);
+            if (node is not JsonObject root || !root.ContainsKey("R_Success"))
             {
                 throw new JsonException("پاسخ سرور قالب استاندارد ندارد.");
             }
@@ -114,13 +124,17 @@ public static class ZarinCallClient
             }
 
             var data = success && root.Count > 0 ? root.Deserialize<T>(JsonOptions) : default;
+            if (isText)
+            {
+                data = (T)(object)text;
+            }
 
             // پر کردن result — آخرین دستور داخل try
             result = new ApiResult<T>(success, code, message, data);
         }
         catch (Exception ex)
         {
-            // ۳) هر خطایی (اتصال، مهلت پاسخ، لغو، JSON نامعتبر) — فقط Message پر می‌شود
+            // ۳) هر خطایی (اتصال، Timeout، لغو، JSON نامعتبر) — فقط Message پر می‌شود
             result = result with
             {
                 Message = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message
@@ -130,4 +144,20 @@ public static class ZarinCallClient
         // ۴) تنها نقطه‌ی بازگشت
         return result;
     }
+
+    /// <summary>تبدیل ورودی GET به query string؛ پارامتر بدون مقدار ارسال نمی‌شود</summary>
+    private static string ToQuery(object input)
+    {
+        var fields = JsonSerializer.SerializeToNode(input, JsonOptions)!.AsObject()
+            .Select(field => $"{field.Key}={Uri.EscapeDataString(field.Value!.ToString())}");
+        var query = string.Join("&", fields);
+
+        return query.Length > 0 ? "?" + query : "";
+    }
+
+    /// <summary>پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد</summary>
+    private const string DefaultMessage = "درخواست ناموفق بود.";
+
+    /// <summary>چهار فیلد وضعیت پاسخ؛ بقیه‌ی فیلدها نتیجه‌ی سرویس هستند</summary>
+    private static readonly string[] StatusFields = ["R_Success", "R_Code", "R_Error", "R_Message"];
 }

@@ -47,12 +47,9 @@ public static class MessageGetService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Message/Get";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری</summary>
-    private static int DefaultTimeoutSeconds => ZarinCallConfig.TimeoutSeconds;
-
     /// <summary>وضعیت ارسال و تعداد موفق و ناموفق یک پیام</summary>
     /// <param name="msgId">شناسه‌ی پیام صوتی</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۳۰ ثانیه، سرویس سبک)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>اطلاعات پیام در Data.Data</returns>
     public static Task<ApiResult<MessageGetData>> PostAsync(
@@ -66,6 +63,6 @@ public static class MessageGetService
         };
 
         return ZarinCallClient.SendAsync<MessageGetData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

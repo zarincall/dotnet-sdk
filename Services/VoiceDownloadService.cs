@@ -18,12 +18,9 @@ public static class VoiceDownloadService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Voice/Download";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — دریافت فایل حجیم</summary>
-    private static int DefaultTimeoutSeconds => 120;
-
     /// <summary>دریافت نام و محتوای Base64 فایل صوتی</summary>
     /// <param name="voiceId">شناسه‌ی فایل صوتی</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۱۲۰ ثانیه، به دلیل دریافت فایل حجیم)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>نام فایل در Data.FileName و محتوای آن در Data.FileByteBase64</returns>
     public static Task<ApiResult<VoiceDownloadData>> PostAsync(
@@ -37,6 +34,6 @@ public static class VoiceDownloadService
         };
 
         return ZarinCallClient.SendAsync<VoiceDownloadData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

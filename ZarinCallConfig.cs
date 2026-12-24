@@ -16,17 +16,14 @@ public static class ZarinCallConfig
         Environment.GetEnvironmentVariable("ZARINCALL_TOKEN") ?? "YOUR_API_TOKEN";
 
     /// <summary>
-    /// مهلت سراسری پاسخ به ثانیه — پیش‌فرض سرویس‌های سبک.
-    /// هر سرویس پیش‌فرض خودش را دارد (سرویس‌های حجیم بیشتر) و در هر فراخوانی
-    /// با آرگومان timeoutSeconds قابل تغییر است.
+    /// مقدار Timeout همه‌ی سرویس‌ها به ثانیه؛
+    /// در هر فراخوانی با آرگومان timeoutSeconds قابل تغییر است.
     /// </summary>
-    public static int TimeoutSeconds { get; set; } = 30;
+    public static int TimeoutSeconds { get; set; } = 90;
 
     /// <summary>
     /// اعتبارسنجی SSL — فقط اگر سرور شما خطای گواهی می‌دهد این را false کنید.
-    /// هشدار: خاموش کردن آن امنیت ارتباط را از بین می‌برد.
-    /// این تنظیم سراسری است، برای همه‌ی سرویس‌ها به‌صورت یکسان اعمال می‌شود
-    /// و باید قبل از اولین فراخوانی مقدار بگیرد.
+    /// این تنظیم سراسری است و برای همه‌ی سرویس‌ها به‌صورت یکسان اعمال می‌شود.
     /// </summary>
     public static bool SslVerify { get; set; } = true;
 

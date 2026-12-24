@@ -16,9 +16,6 @@ public static class VoiceListService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Voice/List";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری</summary>
-    private static int DefaultTimeoutSeconds => ZarinCallConfig.TimeoutSeconds;
-
     /// <summary>فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب</summary>
     /// <param name="addDateFrom">فیلتر از تاریخ درج (میلادی)</param>
     /// <param name="addDateTo">فیلتر تا تاریخ درج (میلادی)</param>
@@ -26,7 +23,7 @@ public static class VoiceListService
     /// <param name="page">شماره‌ی صفحه؛ پیش‌فرض 1</param>
     /// <param name="pageSize">تعداد در هر صفحه؛ پیش‌فرض 100</param>
     /// <param name="search">کلیدواژه‌ی جستجو</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۳۰ ثانیه، سرویس سبک)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>فهرست فایل‌ها در Data.DataList</returns>
     public static Task<ApiResult<VoiceListData>> PostAsync(
@@ -50,6 +47,6 @@ public static class VoiceListService
         };
 
         return ZarinCallClient.SendAsync<VoiceListData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

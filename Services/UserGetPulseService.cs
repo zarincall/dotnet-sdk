@@ -16,11 +16,8 @@ public static class UserGetPulseService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/User/GetPulse";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری</summary>
-    private static int DefaultTimeoutSeconds => ZarinCallConfig.TimeoutSeconds;
-
     /// <summary>مانده‌ی اعتبار حساب بر حسب پالس</summary>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۳۰ ثانیه، سرویس سبک)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>مانده‌ی اعتبار در Data.Pulse</returns>
     public static Task<ApiResult<UserGetPulseData>> PostAsync(
@@ -31,6 +28,6 @@ public static class UserGetPulseService
         var body = new { };
 
         return ZarinCallClient.SendAsync<UserGetPulseData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

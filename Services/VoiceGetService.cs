@@ -37,12 +37,9 @@ public static class VoiceGetService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Voice/Get";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری</summary>
-    private static int DefaultTimeoutSeconds => ZarinCallConfig.TimeoutSeconds;
-
     /// <summary>مشخصات یک فایل صوتی ذخیره‌شده</summary>
     /// <param name="voiceId">شناسه‌ی فایل صوتی</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۳۰ ثانیه، سرویس سبک)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>مشخصات فایل در Data.Data</returns>
     public static Task<ApiResult<VoiceGetData>> PostAsync(
@@ -56,6 +53,6 @@ public static class VoiceGetService
         };
 
         return ZarinCallClient.SendAsync<VoiceGetData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

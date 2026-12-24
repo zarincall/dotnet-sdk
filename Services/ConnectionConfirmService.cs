@@ -16,13 +16,10 @@ public static class ConnectionConfirmService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Connection/Confirm";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری</summary>
-    private static int DefaultTimeoutSeconds => ZarinCallConfig.TimeoutSeconds;
-
     /// <summary>تایید توکن موقت با کد پیامک‌شده و دریافت شناسه‌ی نشست</summary>
     /// <param name="token">توکن موقت دریافت‌شده از سرویس Connection/New</param>
     /// <param name="verifyCode">کد پیامک‌شده به کاربر</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۳۰ ثانیه، سرویس سبک)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>شناسه‌ی نشست در Data.ID</returns>
     public static Task<ApiResult<ConnectionConfirmData>> PostAsync(
@@ -38,6 +35,6 @@ public static class ConnectionConfirmService
         };
 
         return ZarinCallClient.SendAsync<ConnectionConfirmData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

@@ -31,13 +31,10 @@ public static class MessageSendSmartService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Message/SendSmart";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — تبدیل متن هر گیرنده به صوت</summary>
-    private static int DefaultTimeoutSeconds => 120;
-
     /// <summary>تبدیل متن اختصاصی هر گیرنده به صوت و برقراری تماس</summary>
     /// <remarks>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.</remarks>
     /// <param name="data">فهرست پیام‌ها؛ برای هر گیرنده یک عضو</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۱۲۰ ثانیه، به دلیل تبدیل متن هر گیرنده به صوت)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>شناسه‌ی پیام‌ها در Data.MsgIDs</returns>
     public static Task<ApiResult<MessageSendSmartData>> PostAsync(
@@ -51,6 +48,6 @@ public static class MessageSendSmartService
         };
 
         return ZarinCallClient.SendAsync<MessageSendSmartData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

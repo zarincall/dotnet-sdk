@@ -4,7 +4,7 @@
 
 ## ۱. معرفی زرین کال
 
-**زرین کال** پلتفرم تخصصی **پیام صوتی، تماس تعاملی و هوشمند و ارسال کد تایید تلفنی (OTP)** برای کسب‌وکارهاست و همه‌ی این سرویس‌ها را از طریق **یک وب‌سرویس RESTful** در اختیار نرم‌افزار شما می‌گذارد.
+**زرین کال** پلتفرم تخصصی **پیام صوتی، تماس تعاملی و هوشمند و کد تایید تلفنی (OTP)** است که صدای کسب‌وکار شما را در چند ثانیه به مشتریانتان می‌رساند. با یک **وب‌سرویس RESTful**، نرم‌افزار شما مستقیماً با موبایل و تلفن ثابت تماس می‌گیرد؛ از ارسال کد تایید تا اطلاع‌رسانی گروهی و گفت‌وگوی تعاملی. با **پایداری ۹۹.۹٪**، پیام‌های مهم خود را با اطمینان به زرین کال بسپارید. همین امروز رایگان ثبت‌نام کنید و با **تماس هدیه** شروع کنید.
 
 ### ویژگی‌های کلیدی
 
@@ -13,17 +13,18 @@
 - **پیام صوتی تکی و گروهی** برای اطلاع‌رسانی و کمپین‌های تلفنی
 - **تماس تعاملی** با شماره‌گیری مخاطب و پاسخ پیامکی
 - **تماس هوشمند**؛ تبدیل متن به صوت با هوش مصنوعی و برقراری تماس
-- **شروع رایگان با ۱۰۰ تماس هدیه** از پنل `https://my.zarincall.ir`
+- **شروع رایگان با تماس هدیه** از پنل `https://my.zarincall.ir`
 - **کلید به تعداد نامحدود** و امکان **محدودیت IP برای هر کلید**
 - احراز هویت استاندارد **Bearer Token** و ورودی و خروجی **JSON**
 - **نمونه‌کد آماده برای زبان‌های برنامه‌نویسی** در `https://ws.zarincall.ir/code`
 - **محیط تست و مدل‌های JSON** در `https://ws.zarincall.ir/test` و **OpenAPI** در `https://ws.zarincall.ir/json`
 - **مستندات Postman** در `https://documenter.getpostman.com/view/15680541/TzRPjUYw`
-- **۱۱ سال سابقه**، **بیش از ۱۲٬۰۰۰ کسب‌وکار** و **پایداری ۹۹.۹٪**
+- **پایداری ۹۹.۹٪**
+
 
 ## ۲. ثبت‌نام و دریافت کلید
 
-1. **ثبت‌نام**: حساب کاربری رایگان خود را در [https://my.zarincall.ir](https://my.zarincall.ir) بسازید. حساب جدید **۱۰۰ تماس هدیه** دارد.
+1. **ثبت‌نام**: حساب کاربری رایگان خود را در [https://my.zarincall.ir](https://my.zarincall.ir) بسازید. حساب جدید **تماس هدیه** دارد.
 2. **ساخت کلید**: وارد پنل [https://my.zarincall.ir](https://my.zarincall.ir) شوید و از منوی **وب سرویس ← کلیدها** کلید بسازید. تعداد کلیدها **نامحدود** است و برای هر کلید می‌توانید **محدودیت IP** تعیین کنید.
 3. **قرار دادن کلید در SDK**: کلید را کپی کنید و در متغیر محیطی `ZARINCALL_TOKEN` (یا `ZarinCallConfig.Token`) قرار دهید، سپس به بخش ۳ «شروع سریع» بروید. مانده‌ی اعتبار نیز در همان پنل [https://my.zarincall.ir](https://my.zarincall.ir) و با سرویس `User/GetPulse` دیده می‌شود.
 
@@ -86,7 +87,7 @@ else
 
 این نمونه یک تماس واقعی با شماره‌ی واردشده برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
 
-سه تنظیم `Token`، `TimeoutSeconds` و `SslVerify` کنار هم در `ZarinCallConfig` قرار دارند. مهلت پاسخ علاوه بر آن، در هر فراخوانی نیز قابل تغییر است:
+سه تنظیم `Token`، `TimeoutSeconds` و `SslVerify` کنار هم در `ZarinCallConfig` قرار دارند. مقدار Timeout علاوه بر آن، در هر فراخوانی نیز قابل تغییر است:
 
 </div>
 
@@ -94,7 +95,7 @@ else
 using ZarinCall;
 
 ZarinCallConfig.Token = Environment.GetEnvironmentVariable("ZARINCALL_TOKEN") ?? "YOUR_API_TOKEN";
-ZarinCallConfig.TimeoutSeconds = 30;
+ZarinCallConfig.TimeoutSeconds = 90;
 ZarinCallConfig.SslVerify = true;
 ```
 
@@ -104,16 +105,14 @@ ZarinCallConfig.SslVerify = true;
 
 احراز هویت با استاندارد **Bearer Token** انجام می‌شود. کلید را در پنل [https://my.zarincall.ir](https://my.zarincall.ir) از منوی **وب سرویس ← کلیدها** و به تعداد نامحدود بسازید.
 
-- کافی است `ZarinCallConfig.Token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر توکن ندارد.
+- کافی است `ZarinCallConfig.Token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر کلید ندارد.
 - کلید نامعتبر یا تنظیم‌نشده با `Success == false` و `Code == 403` برمی‌گردد (بخش ۹).
 - محدودیت IP هر کلید از همان پنل قابل تنظیم است.
-- توکن فقط سمت سرور نگه‌داری می‌شود و نباید در برنامه‌ای قرار بگیرد که به دست کاربر نهایی می‌رسد.
+- کلید فقط سمت سرور نگه‌داری می‌شود و نباید در برنامه‌ای قرار بگیرد که به دست کاربر نهایی می‌رسد.
 
-### مهلت پاسخ (timeout)
+### تنظیم Timeout
 
-تنظیم `ZarinCallConfig.TimeoutSeconds` مهلت سراسری سرویس‌های سبک بر حسب ثانیه است و مقدار پیش‌فرض آن ۳۰ است. هر سرویس مهلت پیش‌فرض خود (`DefaultTimeoutSeconds`) را دارد و این مقدار برای سرویس‌های حجیم ۱۲۰ ثانیه است. تغییر مقدار سراسری، مهلت سرویس‌های حجیم را تغییر نمی‌دهد.
-
-مهلت را در هر فراخوانی با آرگومان `timeoutSeconds` تغییر دهید:
+مقدار سراسری `ZarinCallConfig.TimeoutSeconds` برای همه‌ی سرویس‌ها ۹۰ ثانیه است. در هر فراخوانی می‌توانید آن را با آرگومان `timeoutSeconds` تغییر دهید:
 
 </div>
 
@@ -123,7 +122,7 @@ var result = await ZarinCall.Services.UserGetPulseService.PostAsync(timeoutSecon
 
 <div dir="rtl">
 
-با پایان مهلت، خروجی همان <code dir="ltr">ApiResult&lt;T&gt;</code> با `Success == false` و متن خطا در `Message` است و هیچ استثنایی پرتاب نمی‌شود.
+با پایان این زمان، خروجی همان <code dir="ltr">ApiResult&lt;T&gt;</code> با `Success == false` و متن خطا در `Message` است و هیچ استثنایی پرتاب نمی‌شود.
 
 ### اعتبارسنجی SSL
 
@@ -179,8 +178,11 @@ if (result.Data is not null)
 | `Connection/Confirm` | تایید نشست | تایید توکن موقت با کد پیامک‌شده و دریافت شناسه‌ی نشست | [ConnectionConfirmService.cs](Services/ConnectionConfirmService.cs) |
 | `Connection/IsValid` | بررسی اعتبار نشست | بررسی معتبر بودن یک نشست | [ConnectionIsValidService.cs](Services/ConnectionIsValidService.cs) |
 | `Connection/Terminate` | پایان نشست | خاتمه دادن به یک نشست | [ConnectionTerminateService.cs](Services/ConnectionTerminateService.cs) |
-| `Message/Send` | ارسال پیام صوتی | ارسال پیام صوتی به یک یا چند گیرنده | [MessageSendService.cs](Services/MessageSendService.cs) |
-| `Message/SendIVC` | ارسال پیام صوتی تعاملی | تماس تعاملی با دریافت عدد از مخاطب و ارسال پیامک | [MessageSendIVCService.cs](Services/MessageSendIVCService.cs) |
+| `Connection/Check` | بررسی اتصال | بررسی در دسترس بودن سرور زرین کال | [ConnectionCheckService.cs](Services/ConnectionCheckService.cs) |
+| `Message/Send` (GET) | ارسال پیام صوتی | ارسال پیام صوتی با متد GET | [MessageSendService.cs](Services/MessageSendService.cs) |
+| `Message/Send` (POST) | ارسال پیام صوتی | ارسال پیام صوتی به یک یا چند گیرنده | [MessageSendService.cs](Services/MessageSendService.cs) |
+| `Message/SendIVC` (GET) | ارسال پیام صوتی تعاملی | تماس تعاملی با متد GET | [MessageSendIVCService.cs](Services/MessageSendIVCService.cs) |
+| `Message/SendIVC` (POST) | ارسال پیام صوتی تعاملی | تماس تعاملی با دریافت عدد از مخاطب و ارسال پیامک | [MessageSendIVCService.cs](Services/MessageSendIVCService.cs) |
 | `Message/SendSmart` | ارسال پیام صوتی هوشمند | تبدیل متن اختصاصی هر گیرنده به صوت و برقراری تماس | [MessageSendSmartService.cs](Services/MessageSendSmartService.cs) |
 | `Message/SendOTP` | ارسال کد تایید تلفنی (OTP) | خواندن کد تایید برای گیرنده با تماس تلفنی | [MessageSendOTPService.cs](Services/MessageSendOTPService.cs) |
 | `Message/SendOTP2` | ارسال کد تایید با پیش‌اعلان (OTP2) | پخش پیام صوتی دلخواه پیش از خواندن کد تایید | [MessageSendOTP2Service.cs](Services/MessageSendOTP2Service.cs) |
@@ -339,7 +341,70 @@ else
 
 این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
 
-### ارسال پیام صوتی — Message/Send
+### بررسی اتصال — Connection/Check
+
+بررسی در دسترس بودن سرور زرین کال.
+
+این سرویس پارامتر ورودی ندارد.
+
+</div>
+
+```csharp
+using ZarinCall.Services;
+
+var result = await ConnectionCheckService.GetAsync();
+
+if (result.Success)
+    Console.WriteLine(result.Data);
+else
+    Console.WriteLine(result.Message);
+```
+
+<div dir="rtl">
+
+نمونه‌ی `Data` یک متن است که با `ok` شروع می‌شود: `ok-639337525814345107`
+
+> **نکته:** این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد.
+
+### ارسال پیام صوتی — Message/Send (GET)
+
+ارسال پیام صوتی با متد GET.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
+| `numbers` | `string` | بله | شماره‌ی گیرنده با صفر ابتدایی | `09120000000` |
+
+</div>
+
+```csharp
+using ZarinCall.Services;
+
+var result = await MessageSendService.GetAsync("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000");
+
+if (result.Success)
+    Console.WriteLine(result.Data?.MsgID);
+else
+    Console.WriteLine(result.Message);
+```
+
+<div dir="rtl">
+
+نمونه‌ی `Data`:
+
+</div>
+
+```json
+{
+  "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
+}
+```
+
+<div dir="rtl">
+
+> **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. در متد GET، کلید در آدرس ارسال می‌شود و ممکن است در لاگ سرور یا پروکسی بماند؛ نسخه‌ی POST پیشنهاد می‌شود.
+
+### ارسال پیام صوتی — Message/Send (POST)
 
 ارسال پیام صوتی به یک یا چند گیرنده.
 
@@ -347,8 +412,6 @@ else
 |---|---|---|---|---|
 | `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
 | `numbers` | <code dir="ltr">IReadOnlyList&lt;string&gt;</code> | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | <code dir="ltr">["09120000000", "02100000000"]</code> |
-
-مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال گروهی و پردازش فهرست گیرندگان.
 
 </div>
 
@@ -381,7 +444,47 @@ else
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. `MsgID` را برای دریافت وضعیت با `Message/Get` نگه دارید.
 
-### ارسال پیام صوتی تعاملی — Message/SendIVC
+### ارسال پیام صوتی تعاملی — Message/SendIVC (GET)
+
+تماس تعاملی با متد GET.
+
+| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
+| `numbers` | `string` | بله | شماره‌ی گیرنده با صفر ابتدایی | `09120000000` |
+| `digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `2` |
+| `sms` | `string` | خیر | متن پیامک تعاملی | `درخواست شما ثبت شد.` |
+
+</div>
+
+```csharp
+using ZarinCall.Services;
+
+var result = await MessageSendIVCService.GetAsync("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000", 2);
+
+if (result.Success)
+    Console.WriteLine(result.Data?.MsgID);
+else
+    Console.WriteLine(result.Message);
+```
+
+<div dir="rtl">
+
+نمونه‌ی `Data`:
+
+</div>
+
+```json
+{
+  "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
+}
+```
+
+<div dir="rtl">
+
+> **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. در متد GET، کلید در آدرس ارسال می‌شود و ممکن است در لاگ سرور یا پروکسی بماند؛ نسخه‌ی POST پیشنهاد می‌شود.
+
+### ارسال پیام صوتی تعاملی — Message/SendIVC (POST)
 
 تماس تعاملی با دریافت عدد از مخاطب و ارسال پیامک.
 
@@ -391,8 +494,6 @@ else
 | `numbers` | <code dir="ltr">IReadOnlyList&lt;string&gt;</code> | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | <code dir="ltr">["09120000000", "02100000000"]</code> |
 | `digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `5` |
 | `sms` | `string` | بله | متن پیامک تعاملی | `از همراهی شما سپاسگزاریم.` |
-
-مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال گروهی و پردازش فهرست گیرندگان.
 
 </div>
 
@@ -445,8 +546,6 @@ else
 | `SpeechType` | `int` | بله | موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2 | `1` |
 | `Digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `5` |
 | `Sms` | <code dir="ltr">string?</code> | خیر | متن پیامک تعاملی | `از همراهی شما سپاسگزاریم.` |
-
-مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: تبدیل متن هر گیرنده به صوت.
 
 </div>
 
@@ -765,8 +864,6 @@ else
 | `fileName` | `string` | بله | نام فایل همراه با پسوند | `welcome.wav` |
 | `fileByteBase64` | `string` | بله | محتوای فایل به‌صورت Base64 | رشته‌ی Base64 فایل |
 
-مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال فایل حجیم.
-
 </div>
 
 ```csharp
@@ -932,8 +1029,6 @@ else
 |---|---|---|---|---|
 | `voiceId` | `string` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
 
-مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: دریافت فایل حجیم.
-
 </div>
 
 ```csharp
@@ -975,8 +1070,6 @@ else
 | `text` | `string` | بله | متن فایل صوتی | `نوبت شما فردا ساعت ده صبح است.` |
 | `saveDays` | `int` | بله | مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل | `7` |
 | `speechType` | `int` | بله | موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2 | `1` |
-
-مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: پردازش و تبدیل متن به صوت.
 
 </div>
 
@@ -1138,7 +1231,7 @@ curl https://ws.zarincall.ir/apiv2/Connection/Check
 
 <div dir="rtl">
 
-پاسخ متنی که با `ok` شروع می‌شود یعنی سرور زرین کال در دسترس است. این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد. پاسخ آن JSON نیست و از SDK فراخوانی نمی‌شود.
+پاسخ متنی که با `ok` شروع می‌شود یعنی سرور زرین کال در دسترس است. این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد. همین بررسی با سرویس `Connection/Check` در خود SDK هم انجام می‌شود.
 
 **گام ۲ — درستی کلید.** این قطعه کد برای health check سرویس شما نیز مناسب است:
 
@@ -1171,7 +1264,7 @@ Console.WriteLine(result.Success
 
 | مشکل | راه‌حل |
 |---|---|
-| توکن تنظیم نشده است | متغیر محیطی `ZARINCALL_TOKEN` یا `ZarinCallConfig.Token` را تنظیم کنید و پس از تغییر متغیر محیطی، برنامه را دوباره اجرا کنید |
+| کلید تنظیم نشده است | متغیر محیطی `ZARINCALL_TOKEN` یا `ZarinCallConfig.Token` را تنظیم کنید و پس از تغییر متغیر محیطی، برنامه را دوباره اجرا کنید |
 | IP سرور مجاز نیست | محدودیت IP کلید را در پنل [https://my.zarincall.ir](https://my.zarincall.ir) بررسی کنید |
 | مسیر خروجی سرور بسته است | دسترسی خروجی به `ws.zarincall.ir` روی پورت ۴۴۳ را باز کنید و گام ۱ بخش ۸ را اجرا کنید |
 | خطای گواهی در محیط داخلی | گواهی معتبر را روی سرور نصب کنید (زیربخش «اعتبارسنجی SSL» در بخش ۳) |
@@ -1180,8 +1273,8 @@ Console.WriteLine(result.Success
 
 ## ۱۰. نکات امنیتی و عملیاتی
 
-- این SDK را فقط سمت سرور (ASP.NET، Worker Service یا کنسول روی سرور) اجرا کنید. آن را در برنامه‌ای که به دست کاربر نهایی می‌رسد (WPF، WinForms، MAUI، Blazor WebAssembly یا موبایل) قرار ندهید، چون توکن از باینری قابل استخراج است.
-- توکن را در `appsettings.json` عمومی یا گیت نگذارید؛ از متغیر محیطی یا User Secrets استفاده کنید.
+- این SDK را فقط سمت سرور (ASP.NET، Worker Service یا کنسول روی سرور) اجرا کنید. آن را در برنامه‌ای که به دست کاربر نهایی می‌رسد (WPF، WinForms، MAUI، Blazor WebAssembly یا موبایل) قرار ندهید، چون کلید از باینری قابل استخراج است.
+- کلید را در `appsettings.json` عمومی یا گیت نگذارید؛ از متغیر محیطی یا User Secrets استفاده کنید.
 - پس از تحویل پروژه کلید را حذف کنید و مالک پروژه کلید خودش را بسازد.
 - روی فرم‌ها قفل ضد ارسال دوباره بگذارید تا یک درخواست دو بار ثبت نشود.
 - ورودی کاربر را قبل از ارسال اعتبارسنجی کنید.

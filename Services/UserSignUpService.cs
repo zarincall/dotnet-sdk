@@ -16,9 +16,6 @@ public static class UserSignUpService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/User/SignUp";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری</summary>
-    private static int DefaultTimeoutSeconds => ZarinCallConfig.TimeoutSeconds;
-
     /// <summary>ثبت‌نام کاربر زیرمجموعه‌ی کسب‌وکار</summary>
     /// <param name="mobile">شماره‌ی موبایل</param>
     /// <param name="domain">دامنه‌ی کسب‌وکار؛ از پشتیبانی زرین کال دریافت می‌شود</param>
@@ -27,7 +24,7 @@ public static class UserSignUpService
     /// <param name="lastName">نام خانوادگی</param>
     /// <param name="company">نام شرکت یا کسب‌وکار</param>
     /// <param name="email">نشانی ایمیل</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۳۰ ثانیه، سرویس سبک)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>شناسه‌ی کاربر در Data.ID</returns>
     public static Task<ApiResult<UserSignUpData>> PostAsync(
@@ -53,6 +50,6 @@ public static class UserSignUpService
         };
 
         return ZarinCallClient.SendAsync<UserSignUpData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

@@ -3,13 +3,18 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>ZarinCall</Authors>
     <Description>SDK رسمی زرین کال برای پیام صوتی، تماس تعاملی و هوشمند و کد تایید تلفنی (OTP)</Description>
     <RepositoryUrl>https://github.com/zarincall/dotnet-sdk</RepositoryUrl>
     <IsPackable>false</IsPackable>
+
+    <!-- مسیر پوشه‌ی سیستم سازنده در DLL و PDB نوشته نشود؛ حرف درایو ممکن است بزرگ یا کوچک باشد -->
+    <SourceDirectory>$(MSBuildProjectDirectory.Substring(1).Replace(',', ',,').Replace('=', '=='))</SourceDirectory>
+    <PathMap>$(MSBuildProjectDirectory.Substring(0, 1).ToUpperInvariant())$(SourceDirectory)=/ZarinCall,$(MSBuildProjectDirectory.Substring(0, 1).ToLowerInvariant())$(SourceDirectory)=/ZarinCall</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
   </PropertyGroup>
 </Project>

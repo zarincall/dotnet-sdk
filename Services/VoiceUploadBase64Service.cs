@@ -16,13 +16,10 @@ public static class VoiceUploadBase64Service
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Voice/UploadBase64";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — ارسال فایل حجیم</summary>
-    private static int DefaultTimeoutSeconds => 120;
-
     /// <summary>بارگذاری فایل صوتی با محتوای Base64</summary>
     /// <param name="fileName">نام فایل همراه با پسوند</param>
     /// <param name="fileByteBase64">محتوای فایل به‌صورت Base64</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۱۲۰ ثانیه، به دلیل ارسال فایل حجیم)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>شناسه‌ی فایل صوتی در Data.VoiceID</returns>
     public static Task<ApiResult<VoiceUploadBase64Data>> PostAsync(
@@ -38,12 +35,12 @@ public static class VoiceUploadBase64Service
         };
 
         return ZarinCallClient.SendAsync<VoiceUploadBase64Data>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 
     /// <summary>بارگذاری فایل صوتی از روی مسیر فایل</summary>
     /// <param name="filePath">مسیر فایل صوتی روی سرور شما</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۱۲۰ ثانیه، به دلیل ارسال فایل حجیم)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>شناسه‌ی فایل صوتی در Data.VoiceID</returns>
     public static Task<ApiResult<VoiceUploadBase64Data>> PostAsync(
@@ -54,7 +51,7 @@ public static class VoiceUploadBase64Service
         var body = new FileBody(filePath);
 
         return ZarinCallClient.SendAsync<VoiceUploadBase64Data>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 
     /// <summary>

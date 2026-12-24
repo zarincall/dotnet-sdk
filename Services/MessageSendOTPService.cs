@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace ZarinCall.Services;
 
-/// <summary>نتیجه‌ی سرویس ارسال کد تایید تلفنی (OTP)</summary>
+/// <summary>نتیجه‌ی ارسال کد تایید تلفنی</summary>
 /// <param name="MsgID">شناسه‌ی پیام صوتی</param>
 public sealed record MessageSendOTPData(
     [property: JsonPropertyName("MsgID")] string? MsgID);
@@ -16,14 +16,9 @@ public static class MessageSendOTPService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Message/SendOTP";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری</summary>
-    private static int DefaultTimeoutSeconds => ZarinCallConfig.TimeoutSeconds;
-
-    /// <summary>خواندن کد تایید برای گیرنده با تماس تلفنی</summary>
-    /// <remarks>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.</remarks>
     /// <param name="code">کد تاییدی که برای گیرنده خوانده می‌شود</param>
     /// <param name="number">شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۳۰ ثانیه، سرویس سبک)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>شناسه‌ی پیام در Data.MsgID</returns>
     public static Task<ApiResult<MessageSendOTPData>> PostAsync(
@@ -39,6 +34,6 @@ public static class MessageSendOTPService
         };
 
         return ZarinCallClient.SendAsync<MessageSendOTPData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }

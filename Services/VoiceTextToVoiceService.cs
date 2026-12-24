@@ -18,16 +18,13 @@ public static class VoiceTextToVoiceService
 {
     private const string Url = "https://ws.zarincall.ir/apiv2/Voice/TextToVoice";
 
-    /// <summary>مهلت پیش‌فرض این سرویس به ثانیه — پردازش و تبدیل متن به صوت</summary>
-    private static int DefaultTimeoutSeconds => 120;
-
     /// <summary>ساخت فایل صوتی از متن با گوینده‌ی آقا یا خانم</summary>
     /// <param name="title">عنوان فایل صوتی</param>
     /// <param name="gender">گوینده: آقا = 1، خانم = 2</param>
     /// <param name="text">متن فایل صوتی</param>
     /// <param name="saveDays">مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل</param>
     /// <param name="speechType">موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2</param>
-    /// <param name="timeoutSeconds">مهلت پاسخ به ثانیه؛ null = پیش‌فرض این سرویس (۱۲۰ ثانیه، به دلیل پردازش و تبدیل متن به صوت)</param>
+    /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
     /// <returns>شناسه‌ی فایل در Data.VoiceID یا محتوای آن در Data.VoiceBase64</returns>
     public static Task<ApiResult<VoiceTextToVoiceData>> PostAsync(
@@ -49,6 +46,6 @@ public static class VoiceTextToVoiceService
         };
 
         return ZarinCallClient.SendAsync<VoiceTextToVoiceData>(
-            Url, body, timeoutSeconds ?? DefaultTimeoutSeconds, cancellationToken);
+            Url, body, timeoutSeconds, cancellationToken);
     }
 }
