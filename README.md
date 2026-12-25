@@ -77,10 +77,10 @@ using ZarinCall.Services;
 
 var result = await MessageSendOTPService.PostAsync(code: "482615", number: "09120000000");
 
-if (result.Success)
-    Console.WriteLine($"تماس ثبت شد. شناسه‌ی پیام: {result.Data?.MsgID}");
+if (result.R_Success)
+    Console.WriteLine($"تماس ثبت شد. شناسه‌ی پیام: {result.MsgID}");
 else
-    Console.WriteLine($"خطا: {result.Message}");
+    Console.WriteLine($"خطا: {result.R_Message ?? result.R_Error}");
 ```
 
 <div dir="rtl">
@@ -106,7 +106,7 @@ ZarinCallConfig.SslVerify = true;
 احراز هویت با استاندارد **Bearer Token** انجام می‌شود. کلید را در پنل [https://my.zarincall.ir](https://my.zarincall.ir) از منوی **وب سرویس ← کلیدها** و به تعداد نامحدود بسازید.
 
 - کافی است `ZarinCallConfig.Token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر کلید ندارد.
-- کلید نامعتبر یا تنظیم‌نشده با `Success == false` و `Code == 403` برمی‌گردد (بخش ۹).
+- کلید نامعتبر یا تنظیم‌نشده با `R_Success == false` و `R_Code == 403` برمی‌گردد (بخش ۹).
 - محدودیت IP هر کلید از همان پنل قابل تنظیم است.
 - کلید فقط سمت سرور نگه‌داری می‌شود و نباید در برنامه‌ای قرار بگیرد که به دست کاربر نهایی می‌رسد.
 
@@ -122,7 +122,7 @@ var result = await ZarinCall.Services.UserGetPulseService.PostAsync(timeoutSecon
 
 <div dir="rtl">
 
-با پایان این زمان، خروجی همان <code dir="ltr">ApiResult&lt;T&gt;</code> با `Success == false` و متن خطا در `Message` است و هیچ استثنایی پرتاب نمی‌شود.
+با پایان این زمان، خروجی همان ساختار با `R_Success == false` و متن خطا در `R_Message` است و هیچ استثنایی پرتاب نمی‌شود.
 
 ### اعتبارسنجی SSL
 
@@ -136,16 +136,18 @@ var result = await ZarinCall.Services.UserGetPulseService.PostAsync(timeoutSecon
 
 ## ۴. قرارداد خروجی
 
-خروجی همه‌ی سرویس‌ها یک شیء <code dir="ltr">ApiResult&lt;T&gt;</code> با چهار عضو است:
+خروجی هر سرویس همان پاسخ وب‌سرویس زرین کال است، با همان ساختار و همان نام فیلدها در OpenAPI. چهار فیلد وضعیت در همه‌ی سرویس‌ها وجود دارد:
 
-| عضو | نوع | توضیح |
+| فیلد | نوع | توضیح |
 |---|---|---|
-| `Success` | `bool` | فقط در صورت موفق بودن سرویس `true` است |
-| `Code` | `int` | کد نتیجه‌ی سرویس |
-| `Message` | <code dir="ltr">string?</code> | پیام سرویس؛ در حالت خطا هرگز خالی نیست |
-| `Data` | <code dir="ltr">T?</code> | نتیجه‌ی سرویس؛ در حالت خطا `null` است |
+| `R_Success` | `bool` | فقط در صورت موفق بودن درخواست `true` است |
+| `R_Code` | `int` | کد نتیجه‌ی سرویس |
+| `R_Error` | <code dir="ltr">string?</code> | عنوان خطای سرویس |
+| `R_Message` | <code dir="ltr">string?</code> | پیام سرویس یا دلیل خطا |
 
-> همیشه اول `Success` را بررسی کنید، سپس در صورت `null` نبودن `Data`، مقدار آن را بخوانید.
+فیلدهای نتیجه‌ی هر سرویس، مثل `MsgID` یا `Pulse`، کنار همین چهار فیلد می‌آیند. نوع خروجی هر سرویس، مثل `MessageSendOTPData`، از `ApiResult` ارث می‌برد؛ سرویس بدون فیلد نتیجه خود `ApiResult` را برمی‌گرداند.
+
+> **همیشه اول `R_Success` را بررسی کنید، سپس فیلدهای نتیجه را بخوانید.**
 
 الگوی استاندارد مدیریت خطا:
 
@@ -156,19 +158,18 @@ using ZarinCall.Services;
 
 var result = await UserGetPulseService.PostAsync();
 
-if (!result.Success)
+if (!result.R_Success)
 {
-    Console.WriteLine($"خطا {result.Code}: {result.Message}");
+    Console.WriteLine($"خطا {result.R_Code}: {result.R_Message ?? result.R_Error}");
     return;
 }
 
-if (result.Data is not null)
-    Console.WriteLine($"مانده‌ی اعتبار: {result.Data.Pulse}");
+Console.WriteLine($"مانده‌ی اعتبار: {result.Pulse}");
 ```
 
 <div dir="rtl">
 
-هیچ متدی استثنا پرتاب نمی‌کند و به `try/catch` نیازی نیست. در هر شرایطی (خطای شبکه، پاسخ غیر ۲۰۰ یا پاسخ غیرقابل تبدیل) همین شیء برمی‌گردد و اگر استثنایی رخ داده باشد، متن آن در `Message` است.
+هیچ متدی استثنا پرتاب نمی‌کند و به `try/catch` نیازی نیست. اگر پاسخی از سرور نرسد یا قابل خواندن نباشد، همین چهار فیلد با `R_Success = false`، `R_Code = 0` و متن خطا در `R_Message` برمی‌گردند.
 
 ## ۵. فهرست کامل وب‌سرویس‌ها
 
@@ -224,20 +225,24 @@ var result = await ConnectionNewService.PostAsync(
     mobile: "09120000000",
     description: "اتصال نرم‌افزار فروش");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.Token);
+if (result.R_Success)
+    Console.WriteLine(result.Token);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Token": "5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284"
 }
 ```
@@ -264,20 +269,24 @@ var result = await ConnectionConfirmService.PostAsync(
     token: "5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284",
     verifyCode: "574026");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.ID);
+if (result.R_Success)
+    Console.WriteLine(result.ID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "ID": "c07f1a96-8d32-4e5b-b148-5a6e93d7204f"
 }
 ```
@@ -301,17 +310,32 @@ using ZarinCall.Services;
 
 var result = await ConnectionIsValidService.PostAsync(id: "c07f1a96-8d32-4e5b-b148-5a6e93d7204f");
 
-if (result.Success)
+if (result.R_Success)
     Console.WriteLine("نشست معتبر است.");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
+نمونه‌ی خروجی:
 
-> **نکته:** معتبر بودن نشست با `Success` مشخص می‌شود.
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
+
+> **نکته:** معتبر بودن نشست با `R_Success` مشخص می‌شود.
 
 ### پایان نشست — Connection/Terminate
 
@@ -331,15 +355,30 @@ var result = await ConnectionTerminateService.PostAsync(
     userId: "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54",
     id: "c07f1a96-8d32-4e5b-b148-5a6e93d7204f");
 
-if (result.Success)
+if (result.R_Success)
     Console.WriteLine("نشست خاتمه یافت.");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 ### بررسی اتصال — Connection/Check
 
@@ -354,15 +393,15 @@ using ZarinCall.Services;
 
 var result = await ConnectionCheckService.GetAsync();
 
-if (result.Success)
-    Console.WriteLine(result.Data);
+if (result.R_Success)
+    Console.WriteLine(result.R_Message);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data` یک متن است که با `ok` شروع می‌شود: `ok-639337525814345107`
+پاسخ سرور فقط یک متن است که با `ok` شروع می‌شود و SDK آن را در `R_Message` می‌گذارد؛ مثل `ok-639337525814345107`.
 
 > **نکته:** این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد.
 
@@ -382,20 +421,24 @@ using ZarinCall.Services;
 
 var result = await MessageSendService.GetAsync("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.MsgID);
+if (result.R_Success)
+    Console.WriteLine(result.MsgID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -422,20 +465,24 @@ var result = await MessageSendService.PostAsync(
     voiceId: "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
     numbers: ["09120000000", "02100000000"]);
 
-if (result.Success)
-    Console.WriteLine(result.Data?.MsgID);
+if (result.R_Success)
+    Console.WriteLine(result.MsgID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -462,20 +509,24 @@ using ZarinCall.Services;
 
 var result = await MessageSendIVCService.GetAsync("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000", 2);
 
-if (result.Success)
-    Console.WriteLine(result.Data?.MsgID);
+if (result.R_Success)
+    Console.WriteLine(result.MsgID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -506,20 +557,24 @@ var result = await MessageSendIVCService.PostAsync(
     digit: 5,
     sms: "از همراهی شما سپاسگزاریم.");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.MsgID);
+if (result.R_Success)
+    Console.WriteLine(result.MsgID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -557,20 +612,24 @@ var result = await MessageSendSmartService.PostAsync([
     new SmartModel("سفارش شما آماده‌ی تحویل است.", "02100000000", Gender: 2, SpeechType: 1, Digit: 5)
 ]);
 
-if (result.Success)
-    Console.WriteLine(string.Join(", ", result.Data?.MsgIDs ?? []));
+if (result.R_Success)
+    Console.WriteLine(string.Join(", ", result.MsgIDs ?? []));
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgIDs": [
     "A41D7E30-5C96-4B28-8F17-2E90B6D4735C",
     "D95B0F62-18E4-47AC-93D0-6B7F2CA8E513"
@@ -598,20 +657,24 @@ using ZarinCall.Services;
 
 var result = await MessageSendOTPService.PostAsync(code: "482615", number: "09120000000");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.MsgID);
+if (result.R_Success)
+    Console.WriteLine(result.MsgID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -640,20 +703,24 @@ var result = await MessageSendOTP2Service.PostAsync(
     code: "482615",
     number: "09120000000");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.MsgID);
+if (result.R_Success)
+    Console.WriteLine(result.MsgID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -677,15 +744,30 @@ using ZarinCall.Services;
 
 var result = await MessageDeleteService.PostAsync(msgId: "A41D7E30-5C96-4B28-8F17-2E90B6D4735C");
 
-if (result.Success)
+if (result.R_Success)
     Console.WriteLine("پیام حذف شد.");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 > **نکته:** این سرویس پیام را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -704,20 +786,24 @@ using ZarinCall.Services;
 
 var result = await MessageGetService.PostAsync(msgId: "A41D7E30-5C96-4B28-8F17-2E90B6D4735C");
 
-if (result.Success)
-    Console.WriteLine($"موفق: {result.Data?.Data?.RecSuccess}، ناموفق: {result.Data?.Data?.RecFailed}");
+if (result.R_Success)
+    Console.WriteLine($"موفق: {result.Data?.RecSuccess}، ناموفق: {result.Data?.RecFailed}");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Data": {
     "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C",
     "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
@@ -739,7 +825,7 @@ else
 
 <div dir="rtl">
 
-> **نکته:** اطلاعات پیام داخل `result.Data.Data` است. `SendStatus` عدد صحیح و یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
+> **نکته:** اطلاعات پیام داخل `result.Data` است. `SendStatus` عدد صحیح و یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
 
 ### دریافت مانده‌ی اعتبار — User/GetPulse
 
@@ -754,20 +840,24 @@ using ZarinCall.Services;
 
 var result = await UserGetPulseService.PostAsync();
 
-if (result.Success)
-    Console.WriteLine(result.Data?.Pulse);
+if (result.R_Success)
+    Console.WriteLine(result.Pulse);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Pulse": 52400
 }
 ```
@@ -796,15 +886,30 @@ var result = await UserTransferPulseService.PostAsync(
     pulseAmount: 5000,
     description: "شارژ ماهانه‌ی شعبه");
 
-if (result.Success)
+if (result.R_Success)
     Console.WriteLine("اعتبار منتقل شد.");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 > **نکته:** این سرویس اعتبار را از حساب شما منتقل می‌کند؛ پیش از فراخوانی، شناسه‌ی کاربر و مقدار پالس را بررسی کنید.
 
@@ -833,20 +938,24 @@ var result = await UserSignUpService.PostAsync(
     firstName: "نام کاربر",
     lastName: "نام خانوادگی کاربر");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.ID);
+if (result.R_Success)
+    Console.WriteLine(result.ID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "ID": "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54"
 }
 ```
@@ -871,27 +980,31 @@ using ZarinCall.Services;
 
 var result = await VoiceUploadBase64Service.PostAsync(filePath: "welcome.wav");
 
-if (result.Success)
-    Console.WriteLine(result.Data?.VoiceID);
+if (result.R_Success)
+    Console.WriteLine(result.VoiceID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92"
 }
 ```
 
 <div dir="rtl">
 
-> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به <code dir="ltr">PostAsync(filePath: ...)</code> بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، `Success` برابر `false` است و دلیل در `Message` می‌آید. اگر محتوای Base64 را از پیش دارید، از <code dir="ltr">PostAsync(fileName: ..., fileByteBase64: ...)</code> استفاده کنید.
+> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به <code dir="ltr">PostAsync(filePath: ...)</code> بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، `R_Success` برابر `false` است و دلیل در `R_Message` می‌آید. اگر محتوای Base64 را از پیش دارید، از <code dir="ltr">PostAsync(fileName: ..., fileByteBase64: ...)</code> استفاده کنید.
 
 ### دریافت مشخصات فایل صوتی — Voice/Get
 
@@ -908,20 +1021,24 @@ using ZarinCall.Services;
 
 var result = await VoiceGetService.PostAsync(voiceId: "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92");
 
-if (result.Success)
-    Console.WriteLine($"{result.Data?.Data?.Title}: {result.Data?.Data?.Duration} ثانیه");
+if (result.R_Success)
+    Console.WriteLine($"{result.Data?.Title}: {result.Data?.Duration} ثانیه");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Data": {
     "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
     "AddDate": "2026-12-20T09:15:00",
@@ -938,7 +1055,7 @@ else
 
 <div dir="rtl">
 
-> **نکته:** مشخصات فایل داخل `result.Data.Data` است. `VoiceStatus` عدد صحیح و یکی از مقدارهای `0`، `2` و `3` است.
+> **نکته:** مشخصات فایل داخل `result.Data` است. `VoiceStatus` عدد صحیح و یکی از مقدارهای `0`، `2` و `3` است.
 
 ### حذف فایل صوتی — Voice/Delete
 
@@ -955,15 +1072,30 @@ using ZarinCall.Services;
 
 var result = await VoiceDeleteService.PostAsync(voiceId: "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92");
 
-if (result.Success)
+if (result.R_Success)
     Console.WriteLine("فایل صوتی حذف شد.");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و `Data` همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 > **نکته:** این سرویس فایل صوتی را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -987,20 +1119,24 @@ using ZarinCall.Services;
 
 var result = await VoiceListService.PostAsync(page: 1, pageSize: 20, search: "نوبت");
 
-if (result.Success)
-    Console.WriteLine($"تعداد: {result.Data?.DataList?.Count}");
+if (result.R_Success)
+    Console.WriteLine($"تعداد: {result.DataList?.Count}");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "DataList": [
     {
       "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
@@ -1019,7 +1155,7 @@ else
 
 <div dir="rtl">
 
-> **نکته:** فهرست فایل‌ها داخل `result.Data.DataList` است و مشخصات هر عضو با خروجی `Voice/Get` یکسان است.
+> **نکته:** فهرست فایل‌ها داخل `result.DataList` است و مشخصات هر عضو با خروجی `Voice/Get` یکسان است.
 
 ### دریافت محتوای فایل صوتی — Voice/Download
 
@@ -1036,20 +1172,24 @@ using ZarinCall.Services;
 
 var result = await VoiceDownloadService.PostAsync(voiceId: "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92");
 
-if (result.Success)
-    Console.WriteLine($"{result.Data?.FileName}: {result.Data?.FileByteBase64?.Length}");
+if (result.R_Success)
+    Console.WriteLine($"{result.FileName}: {result.FileByteBase64?.Length}");
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "FileName": "welcome.wav",
   "FileByteBase64": "UklGRiQAAABXQVZF..."
 }
@@ -1081,20 +1221,24 @@ var result = await VoiceTextToVoiceService.PostAsync(
     text: "نوبت شما فردا ساعت ده صبح است.",
     saveDays: 7, speechType: 1);
 
-if (result.Success)
-    Console.WriteLine(result.Data?.VoiceID);
+if (result.R_Success)
+    Console.WriteLine(result.VoiceID);
 else
-    Console.WriteLine(result.Message);
+    Console.WriteLine(result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `Data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
   "VoiceBase64": null
 }
@@ -1106,7 +1250,7 @@ else
 
 ## ۷. سناریوهای پرکاربرد
 
-در هر سه سناریو ورودی پیش از ارسال بررسی می‌شود، هر مرحله یک فراخوانی دارد و پس از `Success == false` برنامه پیام را نمایش می‌دهد و متوقف می‌شود.
+در هر سه سناریو ورودی پیش از ارسال بررسی می‌شود، هر مرحله یک فراخوانی دارد و پس از `R_Success == false` برنامه پیام را نمایش می‌دهد و متوقف می‌شود.
 
 ### سناریو ۱ — ورود با کد تایید تلفنی
 
@@ -1128,7 +1272,7 @@ public sealed class OtpLogin(IMemoryCache cache)
         cache.Set($"wait:{number}", true, TimeSpan.FromMinutes(2));
         var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         var result = await MessageSendOTPService.PostAsync(code, number);
-        if (!result.Success) return result.Message ?? "ارسال ناموفق بود.";
+        if (!result.R_Success) return result.R_Message ?? result.R_Error ?? "ارسال ناموفق بود.";
 
         cache.Set($"code:{number}", code, TimeSpan.FromMinutes(5));
         return "کد تایید با تماس تلفنی برای شما خوانده می‌شود.";
@@ -1162,19 +1306,19 @@ public static class VoiceMessage
         if (string.IsNullOrWhiteSpace(text) || number.Length != 11) return "متن یا شماره معتبر نیست.";
 
         var voice = await VoiceTextToVoiceService.PostAsync("یادآوری نوبت", 2, text, saveDays: 7, speechType: 1);
-        if (!voice.Success) return $"خطا در ساخت صوت: {voice.Message}";
-        if (voice.Data?.VoiceID is not string voiceId) return "شناسه‌ی فایل صوتی دریافت نشد.";
+        if (!voice.R_Success) return $"خطا در ساخت صوت: {voice.R_Message ?? voice.R_Error}";
+        if (voice.VoiceID is not string voiceId) return "شناسه‌ی فایل صوتی دریافت نشد.";
 
         var message = await MessageSendService.PostAsync(voiceId, [number]);
-        if (!message.Success) return $"خطا در ارسال: {message.Message}";
-        return $"شناسه‌ی پیام (MsgID): {message.Data?.MsgID}";
+        if (!message.R_Success) return $"خطا در ارسال: {message.R_Message ?? message.R_Error}";
+        return $"شناسه‌ی پیام (MsgID): {message.MsgID}";
     }
 
     public static async Task<string> GetStatusAsync(string msgId)
     {
         var status = await MessageGetService.PostAsync(msgId);
-        if (!status.Success) return $"خطا در دریافت وضعیت: {status.Message}";
-        return $"موفق: {status.Data?.Data?.RecSuccess}، ناموفق: {status.Data?.Data?.RecFailed}";
+        if (!status.R_Success) return $"خطا در دریافت وضعیت: {status.R_Message ?? status.R_Error}";
+        return $"موفق: {status.Data?.RecSuccess}، ناموفق: {status.Data?.RecFailed}";
     }
 }
 ```
@@ -1201,18 +1345,18 @@ if (numbers.Length == 0 || numbers.Any(number => number.Length != 11))
 }
 
 var balance = await UserGetPulseService.PostAsync();
-if (!balance.Success || balance.Data is null)
+if (!balance.R_Success)
 {
-    Console.WriteLine($"خطا در دریافت اعتبار: {balance.Message}");
+    Console.WriteLine($"خطا در دریافت اعتبار: {balance.R_Message ?? balance.R_Error}");
     return;
 }
-if (balance.Data.Pulse < minimumPulse)
+if (balance.Pulse < minimumPulse)
 {
-    Console.WriteLine($"اعتبار کافی نیست. مانده: {balance.Data.Pulse}");
+    Console.WriteLine($"اعتبار کافی نیست. مانده: {balance.Pulse}");
     return;
 }
 var message = await MessageSendService.PostAsync(voiceId, numbers);
-Console.WriteLine(message.Success ? $"MsgID: {message.Data?.MsgID}" : $"خطا در ارسال: {message.Message}");
+Console.WriteLine(message.R_Success ? $"MsgID: {message.MsgID}" : $"خطا در ارسال: {message.R_Message ?? message.R_Error}");
 ```
 
 <div dir="rtl">
@@ -1242,9 +1386,9 @@ using ZarinCall.Services;
 
 var result = await UserGetPulseService.PostAsync();
 
-Console.WriteLine(result.Success
-    ? $"کلید معتبر است. مانده‌ی اعتبار: {result.Data?.Pulse}"
-    : $"خطا {result.Code}: {result.Message}");
+Console.WriteLine(result.R_Success
+    ? $"کلید معتبر است. مانده‌ی اعتبار: {result.Pulse}"
+    : $"خطا {result.R_Code}: {result.R_Message ?? result.R_Error}");
 ```
 
 <div dir="rtl">
@@ -1253,12 +1397,12 @@ Console.WriteLine(result.Success
 
 ## ۹. مدیریت خطا
 
-فقط `Success` را بررسی کنید:
+فقط `R_Success` را بررسی کنید:
 
-- مقدار `Success == true` یعنی پاسخ پردازش شده و قابل استفاده است و `Data` نتیجه‌ی موردنظر را دارد.
-- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `Message` و معادل عددی همان دلیل در `Code` است.
+- مقدار `R_Success == true` یعنی سرویس موفق بوده و فیلدهای نتیجه قابل استفاده‌اند.
+- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `R_Message` یا `R_Error` و کد آن در `R_Code` است.
 
-مقدار `Code == 403` یعنی مشکل در کلید یا محدودیت IP آن. کد HTTP در این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب <code dir="ltr">ApiResult&lt;T&gt;</code> برمی‌گردند.
+مقدار `R_Code == 403` یعنی مشکل کلید یا محدودیت IP آن. پاسخ سرور با هر کد HTTP، حتی ۴۰۳، با همین ساختار برمی‌گردد.
 
 خطاهای رایج:
 

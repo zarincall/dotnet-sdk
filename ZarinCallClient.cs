@@ -43,11 +43,12 @@ public static class ZarinCallClient
     /// <param name="body">بدنه‌ی درخواست</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    public static Task<ApiResult<T>> SendAsync<T>(
+    public static Task<T> SendAsync<T>(
         string url,
         object body,
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)
+        where T : ApiResult, new()
         => SendAsync<T>(HttpMethod.Post, url, body, timeoutSeconds, cancellationToken);
 
     /// <summary>ارسال درخواست GET یا POST</summary>
@@ -56,15 +57,16 @@ public static class ZarinCallClient
     /// <param name="input">ورودی سرویس؛ در POST بدنه‌ی JSON و در GET پارامترهای آدرس</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    public static async Task<ApiResult<T>> SendAsync<T>(
+    public static async Task<T> SendAsync<T>(
         HttpMethod method,
         string url,
         object input,
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)
+        where T : ApiResult, new()
     {
         // ۱) نمونه‌ی خروجی — قبل از try ساخته می‌شود و در هر شرایطی همین برگردانده می‌شود
-        var result = ApiResult<T>.Fail(DefaultMessage);
+        var result = new T { R_Message = DefaultMessage };
 
         try
         {
@@ -88,57 +90,30 @@ public static class ZarinCallClient
 
             using var response = await Http.SendAsync(request, cts.Token);
 
-            // پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
-            // JSON نامعتبر یا خارج از قالب → استثنا → catch
+            // پاسخ سرور، با هر کد HTTP، همان‌طور که رسیده برگردانده می‌شود
+            // JSON نامعتبر یا بدون R_Success → استثنا → catch
             var raw = await response.Content.ReadAsStringAsync(cts.Token);
 
-            // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود و فیلد R_Success ندارد
+            // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود؛ متن آن در R_Message می‌آید
             var text = raw.Trim().Trim('"');
-            var isText = typeof(T) == typeof(string) && text.StartsWith("ok", StringComparison.OrdinalIgnoreCase);
-            var node = isText ? new JsonObject { ["R_Success"] = true } : JsonNode.Parse(raw);
-            if (node is not JsonObject root || !root.ContainsKey("R_Success"))
+            var isText = url.EndsWith("/Connection/Check", StringComparison.Ordinal)
+                && text.StartsWith("ok", StringComparison.OrdinalIgnoreCase);
+            var answer = isText ? null : JsonNode.Parse(raw) as JsonObject;
+
+            if (!isText && answer?["R_Success"]?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
             {
                 throw new JsonException("پاسخ سرور قالب استاندارد ندارد.");
             }
 
-            var success = root["R_Success"]?.GetValue<bool>() ?? false;
-            var code = root["R_Code"]?.GetValue<int>() ?? 0;
-            var message = root["R_Message"]?.GetValue<string>();
-
-            // اگر پیام خالی بود، متن خطای سرویس جای آن می‌نشیند
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                message = root["R_Error"]?.GetValue<string>();
-            }
-
-            // کاربر هرگز نباید خطای بی‌پیام ببیند
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                message = success ? null : DefaultMessage;
-            }
-
-            // هر فیلدی به‌جز چهار فیلد وضعیت، نتیجه‌ی سرویس است
-            foreach (var field in StatusFields)
-            {
-                root.Remove(field);
-            }
-
-            var data = success && root.Count > 0 ? root.Deserialize<T>(JsonOptions) : default;
-            if (isText)
-            {
-                data = (T)(object)text;
-            }
-
             // پر کردن result — آخرین دستور داخل try
-            result = new ApiResult<T>(success, code, message, data);
+            result = isText
+                ? new T { R_Success = true, R_Message = text }
+                : answer.Deserialize<T>(JsonOptions)!;
         }
         catch (Exception ex)
         {
-            // ۳) هر خطایی (اتصال، Timeout، لغو، JSON نامعتبر) — فقط Message پر می‌شود
-            result = result with
-            {
-                Message = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message
-            };
+            // ۳) هر خطایی (اتصال، Timeout، لغو، JSON نامعتبر) — فقط R_Message پر می‌شود
+            result = new T { R_Message = string.IsNullOrWhiteSpace(ex.Message) ? ex.GetType().Name : ex.Message };
         }
 
         // ۴) تنها نقطه‌ی بازگشت
@@ -155,9 +130,6 @@ public static class ZarinCallClient
         return query.Length > 0 ? "?" + query : "";
     }
 
-    /// <summary>پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد</summary>
+    /// <summary>پیام پیش‌فرض خطا پیش از دریافت پاسخ سرور</summary>
     private const string DefaultMessage = "درخواست ناموفق بود.";
-
-    /// <summary>چهار فیلد وضعیت پاسخ؛ بقیه‌ی فیلدها نتیجه‌ی سرویس هستند</summary>
-    private static readonly string[] StatusFields = ["R_Success", "R_Code", "R_Error", "R_Message"];
 }

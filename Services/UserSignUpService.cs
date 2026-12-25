@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس ثبت‌نام کاربر</summary>
-/// <param name="ID">شناسه‌ی کاربر</param>
-public sealed record UserSignUpData(
-    [property: JsonPropertyName("ID")] string? ID);
+public sealed record UserSignUpData : ApiResult
+{
+    /// <summary>شناسه‌ی کاربر</summary>
+    [JsonPropertyName("ID")]
+    public string? ID { get; init; }
+}
 
 /// <summary>ثبت‌نام کاربر زیرمجموعه‌ی کسب‌وکار</summary>
 public static class UserSignUpService
@@ -26,8 +29,8 @@ public static class UserSignUpService
     /// <param name="email">نشانی ایمیل</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی کاربر در Data.ID</returns>
-    public static Task<ApiResult<UserSignUpData>> PostAsync(
+    /// <returns>شناسه‌ی کاربر در ID</returns>
+    public static Task<UserSignUpData> PostAsync(
         string mobile,
         string? domain = null,
         string? ownerCode = null,

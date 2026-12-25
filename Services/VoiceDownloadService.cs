@@ -7,11 +7,16 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس دریافت محتوای فایل صوتی</summary>
-/// <param name="FileName">نام فایل صوتی</param>
-/// <param name="FileByteBase64">محتوای فایل صوتی به‌صورت Base64</param>
-public sealed record VoiceDownloadData(
-    [property: JsonPropertyName("FileName")] string? FileName,
-    [property: JsonPropertyName("FileByteBase64")] string? FileByteBase64);
+public sealed record VoiceDownloadData : ApiResult
+{
+    /// <summary>نام فایل صوتی</summary>
+    [JsonPropertyName("FileName")]
+    public string? FileName { get; init; }
+
+    /// <summary>محتوای فایل صوتی به‌صورت Base64</summary>
+    [JsonPropertyName("FileByteBase64")]
+    public string? FileByteBase64 { get; init; }
+}
 
 /// <summary>دریافت نام و محتوای Base64 فایل صوتی</summary>
 public static class VoiceDownloadService
@@ -22,8 +27,8 @@ public static class VoiceDownloadService
     /// <param name="voiceId">شناسه‌ی فایل صوتی</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>نام فایل در Data.FileName و محتوای آن در Data.FileByteBase64</returns>
-    public static Task<ApiResult<VoiceDownloadData>> PostAsync(
+    /// <returns>نام فایل در FileName و محتوای آن در FileByteBase64</returns>
+    public static Task<VoiceDownloadData> PostAsync(
         string voiceId,
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)

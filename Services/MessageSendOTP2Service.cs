@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس ارسال کد تایید با پیش‌اعلان (OTP2)</summary>
-/// <param name="MsgID">شناسه‌ی پیام صوتی</param>
-public sealed record MessageSendOTP2Data(
-    [property: JsonPropertyName("MsgID")] string? MsgID);
+public sealed record MessageSendOTP2Data : ApiResult
+{
+    /// <summary>شناسه‌ی پیام صوتی</summary>
+    [JsonPropertyName("MsgID")]
+    public string? MsgID { get; init; }
+}
 
 /// <summary>پخش پیام صوتی دلخواه پیش از خواندن کد تایید</summary>
 public static class MessageSendOTP2Service
@@ -23,8 +26,8 @@ public static class MessageSendOTP2Service
     /// <param name="number">شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی پیام در Data.MsgID</returns>
-    public static Task<ApiResult<MessageSendOTP2Data>> PostAsync(
+    /// <returns>شناسه‌ی پیام در MsgID</returns>
+    public static Task<MessageSendOTP2Data> PostAsync(
         string voiceId,
         string code,
         string number,

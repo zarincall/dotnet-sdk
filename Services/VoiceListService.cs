@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس فهرست فایل‌های صوتی</summary>
-/// <param name="DataList">فهرست فایل‌های صوتی</param>
-public sealed record VoiceListData(
-    [property: JsonPropertyName("DataList")] IReadOnlyList<VoiceDataModel>? DataList);
+public sealed record VoiceListData : ApiResult
+{
+    /// <summary>فهرست فایل‌های صوتی</summary>
+    [JsonPropertyName("DataList")]
+    public IReadOnlyList<VoiceDataModel>? DataList { get; init; }
+}
 
 /// <summary>فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب</summary>
 public static class VoiceListService
@@ -25,8 +28,8 @@ public static class VoiceListService
     /// <param name="search">کلیدواژه‌ی جستجو</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>فهرست فایل‌ها در Data.DataList</returns>
-    public static Task<ApiResult<VoiceListData>> PostAsync(
+    /// <returns>فهرست فایل‌ها در DataList</returns>
+    public static Task<VoiceListData> PostAsync(
         string? addDateFrom = null,
         string? addDateTo = null,
         int? voiceStatus = null,

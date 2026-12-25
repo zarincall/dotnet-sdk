@@ -4,6 +4,24 @@
 
 همه‌ی تغییرات مهم ZarinCall &lrm;.NET SDK در این فایل ثبت می‌شود.
 
+## 2.0.0
+
+خروجی همه‌ی سرویس‌ها عیناً با ساختار OpenAPI زرین کال یکی شد؛ نام‌ها در مستندات وب‌سرویس و SDK یکسان‌اند.
+
+- تغییر ناسازگار: فیلدهای وضعیت با نام اصلی خود می‌آیند: `R_Success`، `R_Code`، `R_Error` و `R_Message`
+- تغییر ناسازگار: فیلدهای نتیجه، مثل `MsgID` و `Pulse`، مستقیم در خروجی هستند و عضو `Data` فقط در `Message/Get` و `Voice/Get` می‌آید که در OpenAPI وجود دارد
+- تغییر ناسازگار: نوع خروجی هر سرویس همان `record` نتیجه است و از `ApiResult` ارث می‌برد؛ نوع <code dir="ltr">ApiResult&lt;T&gt;</code> کنار گذاشته شد
+- پاسخ سرور بدون تغییر برمی‌گردد و `R_Error` هم در دسترس است
+- متن پاسخ `Connection/Check` در `R_Message` می‌آید
+
+برای ارتقا، در کد خود این نام‌ها را جایگزین کنید:
+
+- به‌جای `Success`، `Code` و `Message` از `R_Success`، `R_Code` و `R_Message` استفاده کنید.
+- به‌جای <code dir="ltr">result.Data?.MsgID</code> بنویسید <code dir="ltr">result.MsgID</code>.
+- اگر نوع خروجی را صریح نوشته‌اید، به‌جای <code dir="ltr">ApiResult&lt;MessageSendOTPData&gt;</code> بنویسید `MessageSendOTPData`.
+
+نام کلاس‌ها، متدها و پارامترهای آن‌ها تغییری نکرده است.
+
 ## 1.1.0
 
 پوشش کامل عملیات وب‌سرویس و تنظیم ساده‌تر Timeout؛ فراخوانی‌های فعلی بدون تغییر کار می‌کنند.

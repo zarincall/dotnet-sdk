@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس ارسال پیام صوتی تعاملی</summary>
-/// <param name="MsgID">شناسه‌ی پیام صوتی</param>
-public sealed record MessageSendIVCData(
-    [property: JsonPropertyName("MsgID")] string? MsgID);
+public sealed record MessageSendIVCData : ApiResult
+{
+    /// <summary>شناسه‌ی پیام صوتی</summary>
+    [JsonPropertyName("MsgID")]
+    public string? MsgID { get; init; }
+}
 
 /// <summary>تماس تعاملی با دریافت عدد از مخاطب و ارسال پیامک</summary>
 public static class MessageSendIVCService
@@ -24,8 +27,8 @@ public static class MessageSendIVCService
     /// <param name="sms">متن پیامک تعاملی</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی پیام در Data.MsgID</returns>
-    public static Task<ApiResult<MessageSendIVCData>> PostAsync(
+    /// <returns>شناسه‌ی پیام در MsgID</returns>
+    public static Task<MessageSendIVCData> PostAsync(
         string voiceId,
         IReadOnlyList<string> numbers,
         int digit,
@@ -53,8 +56,8 @@ public static class MessageSendIVCService
     /// <param name="sms">متن پیامک تعاملی</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی پیام در Data.MsgID</returns>
-    public static Task<ApiResult<MessageSendIVCData>> GetAsync(
+    /// <returns>شناسه‌ی پیام در MsgID</returns>
+    public static Task<MessageSendIVCData> GetAsync(
         string voiceId,
         string numbers,
         int digit,

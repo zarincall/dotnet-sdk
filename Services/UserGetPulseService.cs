@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس دریافت مانده‌ی اعتبار</summary>
-/// <param name="Pulse">مانده‌ی اعتبار بر حسب پالس</param>
-public sealed record UserGetPulseData(
-    [property: JsonPropertyName("Pulse")] int Pulse);
+public sealed record UserGetPulseData : ApiResult
+{
+    /// <summary>مانده‌ی اعتبار بر حسب پالس</summary>
+    [JsonPropertyName("Pulse")]
+    public int Pulse { get; init; }
+}
 
 /// <summary>مانده‌ی اعتبار حساب بر حسب پالس</summary>
 public static class UserGetPulseService
@@ -19,8 +22,8 @@ public static class UserGetPulseService
     /// <summary>مانده‌ی اعتبار حساب بر حسب پالس</summary>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>مانده‌ی اعتبار در Data.Pulse</returns>
-    public static Task<ApiResult<UserGetPulseData>> PostAsync(
+    /// <returns>مانده‌ی اعتبار در Pulse</returns>
+    public static Task<UserGetPulseData> PostAsync(
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)
     {

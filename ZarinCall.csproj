@@ -6,7 +6,7 @@
     <LangVersion>14.0</LangVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
-    <Version>1.1.0</Version>
+    <Version>2.0.0</Version>
     <Authors>ZarinCall</Authors>
     <Description>SDK رسمی زرین کال برای پیام صوتی، تماس تعاملی و هوشمند و کد تایید تلفنی (OTP)</Description>
     <RepositoryUrl>https://github.com/zarincall/dotnet-sdk</RepositoryUrl>

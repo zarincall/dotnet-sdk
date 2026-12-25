@@ -11,12 +11,12 @@ public static class ConnectionCheckService
 
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>متن پاسخ سرور در Data</returns>
-    public static Task<ApiResult<string>> GetAsync(
+    /// <returns>متن پاسخ سرور در R_Message</returns>
+    public static Task<ApiResult> GetAsync(
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)
     {
-        return ZarinCallClient.SendAsync<string>(
+        return ZarinCallClient.SendAsync<ApiResult>(
             HttpMethod.Get, Url, new { }, timeoutSeconds, cancellationToken);
     }
 }

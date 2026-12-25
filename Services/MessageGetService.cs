@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس دریافت اطلاعات پیام صوتی</summary>
-/// <param name="Data">اطلاعات پیام صوتی</param>
-public sealed record MessageGetData(
-    [property: JsonPropertyName("Data")] MessageDataModel? Data);
+public sealed record MessageGetData : ApiResult
+{
+    /// <summary>اطلاعات پیام صوتی</summary>
+    [JsonPropertyName("Data")]
+    public MessageDataModel? Data { get; init; }
+}
 
 /// <summary>اطلاعات یک پیام صوتی</summary>
 /// <param name="MsgID">شناسه‌ی پیام صوتی</param>
@@ -51,8 +54,8 @@ public static class MessageGetService
     /// <param name="msgId">شناسه‌ی پیام صوتی</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>اطلاعات پیام در Data.Data</returns>
-    public static Task<ApiResult<MessageGetData>> PostAsync(
+    /// <returns>اطلاعات پیام در Data</returns>
+    public static Task<MessageGetData> PostAsync(
         string msgId,
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)

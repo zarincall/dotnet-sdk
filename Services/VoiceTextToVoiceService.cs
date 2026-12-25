@@ -7,11 +7,16 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس تبدیل متن به فایل صوتی</summary>
-/// <param name="VoiceID">شناسه‌ی فایل صوتی؛ وقتی SaveDays بزرگ‌تر از صفر باشد</param>
-/// <param name="VoiceBase64">محتوای فایل صوتی به‌صورت Base64؛ وقتی SaveDays صفر باشد</param>
-public sealed record VoiceTextToVoiceData(
-    [property: JsonPropertyName("VoiceID")] string? VoiceID,
-    [property: JsonPropertyName("VoiceBase64")] string? VoiceBase64);
+public sealed record VoiceTextToVoiceData : ApiResult
+{
+    /// <summary>شناسه‌ی فایل صوتی؛ وقتی SaveDays بزرگ‌تر از صفر باشد</summary>
+    [JsonPropertyName("VoiceID")]
+    public string? VoiceID { get; init; }
+
+    /// <summary>محتوای فایل صوتی به‌صورت Base64؛ وقتی SaveDays صفر باشد</summary>
+    [JsonPropertyName("VoiceBase64")]
+    public string? VoiceBase64 { get; init; }
+}
 
 /// <summary>ساخت فایل صوتی از متن با گوینده‌ی آقا یا خانم</summary>
 public static class VoiceTextToVoiceService
@@ -26,8 +31,8 @@ public static class VoiceTextToVoiceService
     /// <param name="speechType">موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی فایل در Data.VoiceID یا محتوای آن در Data.VoiceBase64</returns>
-    public static Task<ApiResult<VoiceTextToVoiceData>> PostAsync(
+    /// <returns>شناسه‌ی فایل در VoiceID یا محتوای آن در VoiceBase64</returns>
+    public static Task<VoiceTextToVoiceData> PostAsync(
         string title,
         int gender,
         string text,

@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس ایجاد نشست</summary>
-/// <param name="Token">توکن موقت</param>
-public sealed record ConnectionNewData(
-    [property: JsonPropertyName("Token")] string? Token);
+public sealed record ConnectionNewData : ApiResult
+{
+    /// <summary>توکن موقت</summary>
+    [JsonPropertyName("Token")]
+    public string? Token { get; init; }
+}
 
 /// <summary>ایجاد توکن موقت برای اتصال سامانه‌ی شما به زرین کال</summary>
 public static class ConnectionNewService
@@ -23,8 +26,8 @@ public static class ConnectionNewService
     /// <param name="description">شرح اتصال</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>توکن موقت در Data.Token</returns>
-    public static Task<ApiResult<ConnectionNewData>> PostAsync(
+    /// <returns>توکن موقت در Token</returns>
+    public static Task<ConnectionNewData> PostAsync(
         string businessId,
         string userId,
         string mobile,

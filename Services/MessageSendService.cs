@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس ارسال پیام صوتی</summary>
-/// <param name="MsgID">شناسه‌ی پیام صوتی</param>
-public sealed record MessageSendData(
-    [property: JsonPropertyName("MsgID")] string? MsgID);
+public sealed record MessageSendData : ApiResult
+{
+    /// <summary>شناسه‌ی پیام صوتی</summary>
+    [JsonPropertyName("MsgID")]
+    public string? MsgID { get; init; }
+}
 
 /// <summary>ارسال پیام صوتی به یک یا چند گیرنده</summary>
 public static class MessageSendService
@@ -22,8 +25,8 @@ public static class MessageSendService
     /// <param name="numbers">فهرست شماره‌ی گیرندگان با صفر ابتدایی</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی پیام در Data.MsgID</returns>
-    public static Task<ApiResult<MessageSendData>> PostAsync(
+    /// <returns>شناسه‌ی پیام در MsgID</returns>
+    public static Task<MessageSendData> PostAsync(
         string voiceId,
         IReadOnlyList<string> numbers,
         int? timeoutSeconds = null,
@@ -45,8 +48,8 @@ public static class MessageSendService
     /// <param name="numbers">شماره‌ی گیرنده با صفر ابتدایی</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی پیام در Data.MsgID</returns>
-    public static Task<ApiResult<MessageSendData>> GetAsync(
+    /// <returns>شناسه‌ی پیام در MsgID</returns>
+    public static Task<MessageSendData> GetAsync(
         string voiceId,
         string numbers,
         int? timeoutSeconds = null,

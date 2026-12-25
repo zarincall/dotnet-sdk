@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس ارسال پیام صوتی هوشمند</summary>
-/// <param name="MsgIDs">شناسه‌های پیام صوتی</param>
-public sealed record MessageSendSmartData(
-    [property: JsonPropertyName("MsgIDs")] IReadOnlyList<string>? MsgIDs);
+public sealed record MessageSendSmartData : ApiResult
+{
+    /// <summary>شناسه‌های پیام صوتی</summary>
+    [JsonPropertyName("MsgIDs")]
+    public IReadOnlyList<string>? MsgIDs { get; init; }
+}
 
 /// <summary>پیام صوتی هوشمند برای یک گیرنده</summary>
 /// <param name="Text">متن پیام صوتی همین گیرنده</param>
@@ -36,8 +39,8 @@ public static class MessageSendSmartService
     /// <param name="data">فهرست پیام‌ها؛ برای هر گیرنده یک عضو</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی پیام‌ها در Data.MsgIDs</returns>
-    public static Task<ApiResult<MessageSendSmartData>> PostAsync(
+    /// <returns>شناسه‌ی پیام‌ها در MsgIDs</returns>
+    public static Task<MessageSendSmartData> PostAsync(
         IReadOnlyList<SmartModel> data,
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)

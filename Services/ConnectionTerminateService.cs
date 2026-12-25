@@ -14,8 +14,8 @@ public static class ConnectionTerminateService
     /// <param name="id">شناسه‌ی نشست</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>نتیجه در Success؛ این سرویس Data ندارد</returns>
-    public static Task<ApiResult<object>> PostAsync(
+    /// <returns>نتیجه در R_Success</returns>
+    public static Task<ApiResult> PostAsync(
         string userId,
         string id,
         int? timeoutSeconds = null,
@@ -27,7 +27,7 @@ public static class ConnectionTerminateService
             ID = id
         };
 
-        return ZarinCallClient.SendAsync<object>(
+        return ZarinCallClient.SendAsync<ApiResult>(
             Url, body, timeoutSeconds, cancellationToken);
     }
 }

@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس بارگذاری فایل صوتی</summary>
-/// <param name="VoiceID">شناسه‌ی فایل صوتی</param>
-public sealed record VoiceUploadBase64Data(
-    [property: JsonPropertyName("VoiceID")] string? VoiceID);
+public sealed record VoiceUploadBase64Data : ApiResult
+{
+    /// <summary>شناسه‌ی فایل صوتی</summary>
+    [JsonPropertyName("VoiceID")]
+    public string? VoiceID { get; init; }
+}
 
 /// <summary>بارگذاری فایل صوتی با محتوای Base64</summary>
 public static class VoiceUploadBase64Service
@@ -21,8 +24,8 @@ public static class VoiceUploadBase64Service
     /// <param name="fileByteBase64">محتوای فایل به‌صورت Base64</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی فایل صوتی در Data.VoiceID</returns>
-    public static Task<ApiResult<VoiceUploadBase64Data>> PostAsync(
+    /// <returns>شناسه‌ی فایل صوتی در VoiceID</returns>
+    public static Task<VoiceUploadBase64Data> PostAsync(
         string fileName,
         string fileByteBase64,
         int? timeoutSeconds = null,
@@ -42,8 +45,8 @@ public static class VoiceUploadBase64Service
     /// <param name="filePath">مسیر فایل صوتی روی سرور شما</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی فایل صوتی در Data.VoiceID</returns>
-    public static Task<ApiResult<VoiceUploadBase64Data>> PostAsync(
+    /// <returns>شناسه‌ی فایل صوتی در VoiceID</returns>
+    public static Task<VoiceUploadBase64Data> PostAsync(
         string filePath,
         int? timeoutSeconds = null,
         CancellationToken cancellationToken = default)
@@ -56,7 +59,7 @@ public static class VoiceUploadBase64Service
 
     /// <summary>
     /// بدنه‌ی بارگذاری از روی مسیر فایل.
-    /// فایل هنگام ساخت JSON در هسته خوانده می‌شود؛ پس خطای خواندن فایل هم در Message برمی‌گردد.
+    /// فایل هنگام ساخت JSON در هسته خوانده می‌شود؛ پس خطای خواندن فایل هم در R_Message برمی‌گردد.
     /// </summary>
     private sealed class FileBody(string filePath)
     {

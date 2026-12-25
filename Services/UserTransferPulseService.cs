@@ -16,8 +16,8 @@ public static class UserTransferPulseService
     /// <param name="description">شرح انتقال</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>نتیجه در Success؛ این سرویس Data ندارد</returns>
-    public static Task<ApiResult<object>> PostAsync(
+    /// <returns>نتیجه در R_Success</returns>
+    public static Task<ApiResult> PostAsync(
         string userId,
         int pulseAmount,
         string description,
@@ -31,7 +31,7 @@ public static class UserTransferPulseService
             Description = description
         };
 
-        return ZarinCallClient.SendAsync<object>(
+        return ZarinCallClient.SendAsync<ApiResult>(
             Url, body, timeoutSeconds, cancellationToken);
     }
 }

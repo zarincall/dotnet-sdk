@@ -7,9 +7,12 @@ using System.Text.Json.Serialization;
 namespace ZarinCall.Services;
 
 /// <summary>نتیجه‌ی سرویس تایید نشست</summary>
-/// <param name="ID">شناسه‌ی نشست</param>
-public sealed record ConnectionConfirmData(
-    [property: JsonPropertyName("ID")] string? ID);
+public sealed record ConnectionConfirmData : ApiResult
+{
+    /// <summary>شناسه‌ی نشست</summary>
+    [JsonPropertyName("ID")]
+    public string? ID { get; init; }
+}
 
 /// <summary>تایید توکن موقت با کد پیامک‌شده و دریافت شناسه‌ی نشست</summary>
 public static class ConnectionConfirmService
@@ -21,8 +24,8 @@ public static class ConnectionConfirmService
     /// <param name="verifyCode">کد پیامک‌شده به کاربر</param>
     /// <param name="timeoutSeconds">مقدار Timeout به ثانیه؛ null یعنی مقدار سراسری</param>
     /// <param name="cancellationToken">لغو درخواست توسط برنامه</param>
-    /// <returns>شناسه‌ی نشست در Data.ID</returns>
-    public static Task<ApiResult<ConnectionConfirmData>> PostAsync(
+    /// <returns>شناسه‌ی نشست در ID</returns>
+    public static Task<ConnectionConfirmData> PostAsync(
         string token,
         string verifyCode,
         int? timeoutSeconds = null,

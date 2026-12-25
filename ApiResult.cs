@@ -2,23 +2,29 @@
 // قرارداد خروجی همه‌ی سرویس‌ها
 // https://www.zarincall.ir
 
+using System.Text.Json.Serialization;
+
 namespace ZarinCall;
 
-/// <summary>نتیجه‌ی یکسان همه‌ی فراخوانی‌های زرین کال</summary>
-/// <typeparam name="T">نوع نتیجه‌ی سرویس</typeparam>
-/// <param name="Success">فقط وقتی true است که R_Success سرویس true باشد</param>
-/// <param name="Code">مقدار R_Code سرویس</param>
-/// <param name="Message">در حالت خطا هرگز خالی نیست</param>
-/// <param name="Data">فیلدهای نتیجه‌ی سرویس؛ در حالت خطا خالی است</param>
-public sealed record ApiResult<T>(
-    bool Success,
-    int Code,
-    string? Message,
-    T? Data)
+/// <summary>
+/// فیلدهای وضعیت؛ با همان نام OpenAPI در پاسخ همه‌ی سرویس‌ها.
+/// نتیجه‌ی هر سرویس از همین نوع ارث می‌برد و فیلدهای خود را کنار آن‌ها دارد.
+/// </summary>
+public record ApiResult
 {
-    /// <summary>ساخت خروجی خطا با همان ساختار پاسخ موفق</summary>
-    /// <param name="message">متن خطا</param>
-    /// <param name="code">کد خطا</param>
-    public static ApiResult<T> Fail(string message, int code = 0)
-        => new(false, code, message, default);
+    /// <summary>فقط وقتی true است که سرویس موفق بوده باشد</summary>
+    [JsonPropertyName("R_Success")]
+    public bool R_Success { get; init; }
+
+    /// <summary>کد نتیجه‌ی سرویس</summary>
+    [JsonPropertyName("R_Code")]
+    public int R_Code { get; init; }
+
+    /// <summary>عنوان خطای سرویس</summary>
+    [JsonPropertyName("R_Error")]
+    public string? R_Error { get; init; }
+
+    /// <summary>پیام سرویس یا دلیل خطا</summary>
+    [JsonPropertyName("R_Message")]
+    public string? R_Message { get; init; }
 }
